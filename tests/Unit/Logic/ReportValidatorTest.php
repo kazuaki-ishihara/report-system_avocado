@@ -107,4 +107,52 @@ final class ReportValidatorTest extends TestCase
         // 実際の検証結果が期待値と一致することを確認する。
         self::assertSame($expected, $validator->validate($input));
     }
+
+    /**
+     * 必須項目にタブを含む文字列が入力されている場合、
+     * エラーが返されないことを確認する。
+     */
+    public function testReturnsNoErrorWhenRequiredFieldsContainTab(): void
+    {
+        // 検証対象のReportValidatorを生成する。
+        $validator = new ReportValidator();
+
+        // 必須項目にタブを含む文字列を設定する。
+        $input = [
+            'name' => "山田\t太郎",
+            'project_name' => '案件A',
+            'work_status' => '現場作業状況',
+            'issues' => '',
+        ];
+
+        // エラーがないことを期待する。
+        $expected = [];
+
+        // 実際の検証結果が期待値と一致することを確認する。
+        self::assertSame($expected, $validator->validate($input));
+    }
+
+    /**
+     * 必須項目に改行を含む文字列が入力されている場合、
+     * エラーが返されないことを確認する。
+     */
+    public function testReturnsNoErrorWhenRequiredFieldsContainNewline(): void
+    {
+        // 検証対象のReportValidatorを生成する。
+        $validator = new ReportValidator();
+
+        // 必須項目に改行を含む文字列を設定する。
+        $input = [
+            'name' => "山田\n太郎",
+            'project_name' => '案件A',
+            'work_status' => '現場作業状況',
+            'issues' => '',
+        ];
+
+        // エラーがないことを期待する。
+        $expected = [];
+
+        // 実際の検証結果が期待値と一致することを確認する。
+        self::assertSame($expected, $validator->validate($input));
+    }
 }
