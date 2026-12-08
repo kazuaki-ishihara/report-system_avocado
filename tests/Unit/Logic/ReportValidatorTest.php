@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Logic\ReportValidator;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * レポート入力値の検証処理をテストする。
+ */
+final class ReportValidatorTest extends TestCase
+{
+    /**
+     * 氏名が空文字の場合、必須入力エラーが返されることを確認する。
+     */
+    public function testReturnsRequiredErrorWhenNameIsEmpty(): void
+    {
+        // 検証対象のReportValidatorを生成する。
+        $validator = new ReportValidator();
+
+        // 氏名を空文字にし、その他の必須項目には値を設定する。
+        $input = [
+            'name' => '',
+            'project_name' => '案件A',
+            'work_status' => '現場作業状況',
+            'issues' => '',
+        ];
+
+        // 氏名に対する必須入力エラーを期待する。
+        $expected = [
+            'name' => '必須項目を入力してください。',
+        ];
+
+        // 実際の検証結果が期待値と一致することを確認する。
+        self::assertSame($expected, $validator->validate($input));
+    }
+}
