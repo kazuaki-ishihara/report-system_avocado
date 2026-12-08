@@ -26,7 +26,9 @@ final class ReportValidator
         ];
 
         foreach ($requiredFields as $field) {
-            if (($input[$field] ?? '') === '') {
+            $value = $input[$field] ?? '';
+
+            if (trim(str_replace('　', ' ', (string) $value)) === '') {
                 $errors[$field] = '必須項目を入力してください。';
             }
         }
