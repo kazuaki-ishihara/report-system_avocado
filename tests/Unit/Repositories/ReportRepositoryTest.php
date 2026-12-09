@@ -31,12 +31,12 @@ final class ReportRepositoryTest extends TestCase
     }
 
     /**
-     * UT-RETRY-001
+     * UT-REPO-001
      *
      * 初回にbusyエラーが発生した後、再試行で成功すること。
      * 再試行前に100ms待機すること。
      */
-    public function testUT_RETRY_001_RetriesAfterBusyErrorAndSucceeds(): void
+    public function testUT_REPO_001_RetriesAfterBusyErrorAndSucceeds(): void
     {
         // INSERT用のPDOStatementをモック化する。
         $insertStatement = $this->createStub(PDOStatement::class);
@@ -115,12 +115,12 @@ final class ReportRepositoryTest extends TestCase
     }
 
     /**
-     * UT-RETRY-002
+     * UT-REPO-002
      *
      * 3回ともbusy／lockedエラーが発生した場合、
      * 合計3回で処理を中止して例外を伝達すること。
      */
-    public function testUT_RETRY_002_StopsAfterThreeBusyErrors(): void
+    public function testUT_REPO_002_StopsAfterThreeBusyErrors(): void
     {
         // PDOStatementの実行をモック化する。
         $statement = $this->createStub(PDOStatement::class);
@@ -179,12 +179,12 @@ final class ReportRepositoryTest extends TestCase
     }
 
     /**
-     * UT-RETRY-003
+     * UT-REPO-003
      *
      * busy／locked以外のDBエラーでは再試行せず、
      * 例外を呼び出し元に伝達すること。
      */
-    public function testUT_RETRY_003_DoesNotRetryOtherDatabaseErrors(): void
+    public function testUT_REPO_003_DoesNotRetryOtherDatabaseErrors(): void
     {
         // PDOStatementの実行をモック化する。
         $statement = $this->createStub(PDOStatement::class);
@@ -240,5 +240,57 @@ final class ReportRepositoryTest extends TestCase
 
         // 待機処理が呼び出されていないこと。
         self::assertSame([], $waitTimes);
+    }
+
+    /**
+     * UT-REPO-004
+     *
+     * 保存後のSELECTでfetch()がfalseを返した場合、
+     * RuntimeExceptionが送出されること。
+     */
+    public function testUT_REPO_004_ThrowsExceptionWhenSavedReportCannotBeFetched(): void
+    {
+        // INSERT用のPDOStatementをスタブ化する。
+        $insertStatement = $this->createStub(PDOStatement::class);
+
+        $insertStatement->method('execute')
+            ->willReturn(true);
+
+        // SELECT用のPDOStatementをモック化する。
+        $selectStatement = $this->createMock(PDOStatement::class);
+
+        $selectStatement->expects(self::once())
+            ->method('execute')
+            ->willReturn(true);
+
+        // 保存後の取得結果がfalseになるように設定する。
+        $selectStatement->expects(self::once())
+            ->method('fetch')
+            ->with(PDO::FETCH_ASSOC)
+            ->willReturn(false);
+
+        // PDOをスタブ化する。
+        $pdo = $this->createStub(PDO::class);
+
+        // 1回目のprepareはINSERT用、2回目はSELECT用を返す。
+        $pdo->method('prepare')
+            ->willReturnOnConsecutiveCalls(
+                $insertStatement,
+                $selectStatement
+            );
+
+        $pdo->method('lastInsertId')->willReturn('1');
+
+        $repository = new ReportRepository($pdo);
+
+        // fetch()がfalseの場合、RuntimeExceptionが送出されること。
+        $this->expectException(RuntimeException::class);
+
+        $repository->save([
+            'name' => 'テストユーザー',
+            'project_name' => 'テスト案件',
+            'work_status' => 'テスト作業',
+            'issues' => '',
+        ]);
     }
 }
