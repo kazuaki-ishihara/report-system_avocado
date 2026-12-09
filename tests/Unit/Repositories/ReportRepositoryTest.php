@@ -38,18 +38,18 @@ final class ReportRepositoryTest extends TestCase
      */
     public function testUT_RETRY_001_RetriesAfterBusyErrorAndSucceeds(): void
     {
-        // PDOStatementの実行をモック化する。
-        $statement = $this->createMock(PDOStatement::class);
+        // INSERT用のPDOStatementをモック化する。
+        $insertStatement = $this->createMock(PDOStatement::class);
 
-        $executeCount = 0;
+        $insertExecuteCount = 0;
 
-        $statement->method('execute')
+        $insertStatement->method('execute')
             ->willReturnCallback(
-                function (?array $params = null) use (&$executeCount): bool {
-                    $executeCount++;
+                function (?array $params = null) use (&$insertExecuteCount): bool {
+                    $insertExecuteCount++;
 
                     // 初回は拡張BUSYエラーを発生させる。
-                    if ($executeCount === 1) {
+                    if ($insertExecuteCount === 1) {
                         throw $this->createDatabaseException(
                             261,
                             'database is locked'
@@ -60,8 +60,15 @@ final class ReportRepositoryTest extends TestCase
                 }
             );
 
+        // SELECT用のPDOStatementをモック化する。
+        $selectStatement = $this->createMock(PDOStatement::class);
+
+        $selectStatement->expects(self::once())
+            ->method('execute')
+            ->willReturn(true);
+
         // 保存後の取得結果を設定する。
-        $statement->method('fetch')
+        $selectStatement->method('fetch')
             ->willReturn([
                 'id' => 1,
                 'name' => 'テストユーザー',
@@ -69,7 +76,14 @@ final class ReportRepositoryTest extends TestCase
 
         // PDOをモック化する。
         $pdo = $this->createMock(PDO::class);
-        $pdo->method('prepare')->willReturn($statement);
+
+        // 1回目のprepareはINSERT用、2回目はSELECT用を返す。
+        $pdo->method('prepare')
+            ->willReturnOnConsecutiveCalls(
+                $insertStatement,
+                $selectStatement
+            );
+
         $pdo->method('lastInsertId')->willReturn('1');
 
         // 待機時間を記録する。
@@ -90,9 +104,13 @@ final class ReportRepositoryTest extends TestCase
             'issues' => '',
         ]);
 
-        // 再試行後に保存処理が成功すること。
-        self::assertSame(2, $executeCount);
+        // INSERTがBUSYエラー後に再試行され、成功すること。
+        self::assertSame(2, $insertExecuteCount);
+
+        // 再試行前に100ms待機すること。
         self::assertSame([100], $waitTimes);
+
+        // 保存後に取得したデータが返されること。
         self::assertSame('テストユーザー', $result['name']);
     }
 
