@@ -155,4 +155,55 @@ final class ReportValidatorTest extends TestCase
         // 実際の検証結果が期待値と一致することを確認する。
         self::assertSame($expected, $validator->validate($input));
     }
+
+    /**
+     * UT-VAL-005: 各項目が文字数上限ちょうどの場合、エラーが返されないことを確認する。
+     */
+    public function testUT_VAL_005ReturnsNoErrorWhenAllFieldsAreAtMaximumLength(): void
+    {
+        // 検証対象のReportValidatorを生成する。
+        $validator = new ReportValidator();
+
+        // 各項目に日本語の全角文字で文字数上限ちょうどの値を設定する。
+        $input = [
+            'name' => str_repeat('あ', 100),
+            'project_name' => str_repeat('あ', 200),
+            'work_status' => str_repeat('あ', 5000),
+            'issues' => str_repeat('あ', 5000),
+        ];
+
+        // エラーがないことを期待する。
+        $expected = [];
+
+        // 実際の検証結果が期待値と一致することを確認する。
+        self::assertSame($expected, $validator->validate($input));
+    }
+
+    /**
+     * UT-VAL-006: 各項目が文字数上限を1文字超過した場合、文字数超過エラーが返されることを確認する。
+     */
+    public function testUT_VAL_006ReturnsLengthExceededErrorsWhenAllFieldsExceedMaximumLength(): void
+    {
+        // 検証対象のReportValidatorを生成する。
+        $validator = new ReportValidator();
+
+        // 各項目に日本語の全角文字で文字数上限を1文字超過した値を設定する。
+        $input = [
+            'name' => str_repeat('あ', 101),
+            'project_name' => str_repeat('あ', 201),
+            'work_status' => str_repeat('あ', 5001),
+            'issues' => str_repeat('あ', 5001),
+        ];
+
+        // すべての項目に文字数超過エラーを期待する。
+        $expected = [
+            'name' => '入力できる文字数を超えています。',
+            'project_name' => '入力できる文字数を超えています。',
+            'work_status' => '入力できる文字数を超えています。',
+            'issues' => '入力できる文字数を超えています。',
+        ];
+
+        // 実際の検証結果が期待値と一致することを確認する。
+        self::assertSame($expected, $validator->validate($input));
+    }
 }
