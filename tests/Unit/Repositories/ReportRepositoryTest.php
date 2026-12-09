@@ -39,7 +39,7 @@ final class ReportRepositoryTest extends TestCase
     public function testUT_RETRY_001_RetriesAfterBusyErrorAndSucceeds(): void
     {
         // INSERT用のPDOStatementをモック化する。
-        $insertStatement = $this->createMock(PDOStatement::class);
+        $insertStatement = $this->createStub(PDOStatement::class);
 
         $insertExecuteCount = 0;
 
@@ -75,7 +75,7 @@ final class ReportRepositoryTest extends TestCase
             ]);
 
         // PDOをモック化する。
-        $pdo = $this->createMock(PDO::class);
+        $pdo = $this->createStub(PDO::class);
 
         // 1回目のprepareはINSERT用、2回目はSELECT用を返す。
         $pdo->method('prepare')
@@ -123,7 +123,7 @@ final class ReportRepositoryTest extends TestCase
     public function testUT_RETRY_002_StopsAfterThreeBusyErrors(): void
     {
         // PDOStatementの実行をモック化する。
-        $statement = $this->createMock(PDOStatement::class);
+        $statement = $this->createStub(PDOStatement::class);
 
         $executeCount = 0;
 
@@ -145,7 +145,7 @@ final class ReportRepositoryTest extends TestCase
             );
 
         // PDOをモック化する。
-        $pdo = $this->createMock(PDO::class);
+        $pdo = $this->createStub(PDO::class);
         $pdo->method('prepare')->willReturn($statement);
 
         // 待機時間を記録する。
@@ -187,7 +187,7 @@ final class ReportRepositoryTest extends TestCase
     public function testUT_RETRY_003_DoesNotRetryOtherDatabaseErrors(): void
     {
         // PDOStatementの実行をモック化する。
-        $statement = $this->createMock(PDOStatement::class);
+        $statement = $this->createStub(PDOStatement::class);
 
         $executeCount = 0;
 
@@ -209,7 +209,7 @@ final class ReportRepositoryTest extends TestCase
             );
 
         // PDOをモック化する。
-        $pdo = $this->createMock(PDO::class);
+        $pdo = $this->createStub(PDO::class);
         $pdo->method('prepare')->willReturn($statement);
 
         // 待機時間を記録する。
