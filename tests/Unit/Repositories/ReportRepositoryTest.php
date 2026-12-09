@@ -1,0 +1,226 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Repositories\ReportRepository;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * ReportRepositoryの単体テスト
+ *
+ * SQLiteのbusy／lockedエラーに対する再試行処理を検証する。
+ * PDOと待機処理はモック・差し替えによって制御する。
+ */
+final class ReportRepositoryTest extends TestCase
+{
+    /**
+     * SQLiteのエラーコードを設定したPDOExceptionを生成する。
+     */
+    private function createDatabaseException(
+        int $errorCode,
+        string $message
+    ): PDOException {
+        $exception = new PDOException($message);
+        $exception->errorInfo = [
+            'HY000',
+            $errorCode,
+            $message,
+        ];
+
+        return $exception;
+    }
+
+    /**
+     * UT-RETRY-001
+     *
+     * 初回にbusyエラーが発生した後、再試行で成功すること。
+     * 再試行前に100ms待機すること。
+     */
+    public function testUT_RETRY_001_RetriesAfterBusyErrorAndSucceeds(): void
+    {
+        // PDOStatementの実行をモック化する。
+        $statement = $this->createMock(PDOStatement::class);
+
+        $executeCount = 0;
+
+        $statement->method('execute')
+            ->willReturnCallback(
+                function (?array $params = null) use (&$executeCount): bool {
+                    $executeCount++;
+
+                    // 初回は拡張BUSYエラーを発生させる。
+                    if ($executeCount === 1) {
+                        throw $this->createDatabaseException(
+                            261,
+                            'database is locked'
+                        );
+                    }
+
+                    return true;
+                }
+            );
+
+        // 保存後の取得結果を設定する。
+        $statement->method('fetch')
+            ->willReturn([
+                'id' => 1,
+                'name' => 'テストユーザー',
+            ]);
+
+        // PDOをモック化する。
+        $pdo = $this->createMock(PDO::class);
+        $pdo->method('prepare')->willReturn($statement);
+        $pdo->method('lastInsertId')->willReturn('1');
+
+        // 待機時間を記録する。
+        $waitTimes = [];
+
+        $wait = static function (int $milliseconds) use (&$waitTimes): void {
+            $waitTimes[] = $milliseconds;
+        };
+
+        // Repositoryを生成する。
+        $repository = new ReportRepository($pdo, $wait);
+
+        // 保存処理を実行する。
+        $result = $repository->save([
+            'name' => 'テストユーザー',
+            'project_name' => 'テスト案件',
+            'work_status' => 'テスト作業',
+            'issues' => '',
+        ]);
+
+        // 再試行後に保存処理が成功すること。
+        self::assertSame(2, $executeCount);
+        self::assertSame([100], $waitTimes);
+        self::assertSame('テストユーザー', $result['name']);
+    }
+
+    /**
+     * UT-RETRY-002
+     *
+     * 3回ともbusy／lockedエラーが発生した場合、
+     * 合計3回で処理を中止して例外を伝達すること。
+     */
+    public function testUT_RETRY_002_StopsAfterThreeBusyErrors(): void
+    {
+        // PDOStatementの実行をモック化する。
+        $statement = $this->createMock(PDOStatement::class);
+
+        $executeCount = 0;
+
+        $lastException = $this->createDatabaseException(
+            6,
+            'database table is locked'
+        );
+
+        $statement->method('execute')
+            ->willReturnCallback(
+                function (?array $params = null) use (
+                    &$executeCount,
+                    $lastException
+                ): bool {
+                    $executeCount++;
+
+                    throw $lastException;
+                }
+            );
+
+        // PDOをモック化する。
+        $pdo = $this->createMock(PDO::class);
+        $pdo->method('prepare')->willReturn($statement);
+
+        // 待機時間を記録する。
+        $waitTimes = [];
+
+        $wait = static function (int $milliseconds) use (&$waitTimes): void {
+            $waitTimes[] = $milliseconds;
+        };
+
+        $repository = new ReportRepository($pdo, $wait);
+
+        // 例外が呼び出し元に伝達されること。
+        try {
+            $repository->save([
+                'name' => 'テストユーザー',
+                'project_name' => 'テスト案件',
+                'work_status' => 'テスト作業',
+                'issues' => '',
+            ]);
+
+            self::fail('PDOExceptionが発生する必要があります。');
+        } catch (PDOException $exception) {
+            self::assertSame($lastException, $exception);
+        }
+
+        // 合計3回で処理が終了すること。
+        self::assertSame(3, $executeCount);
+
+        // 再試行前の待機時間が100ms、200msであること。
+        self::assertSame([100, 200], $waitTimes);
+    }
+
+    /**
+     * UT-RETRY-003
+     *
+     * busy／locked以外のDBエラーでは再試行せず、
+     * 例外を呼び出し元に伝達すること。
+     */
+    public function testUT_RETRY_003_DoesNotRetryOtherDatabaseErrors(): void
+    {
+        // PDOStatementの実行をモック化する。
+        $statement = $this->createMock(PDOStatement::class);
+
+        $executeCount = 0;
+
+        $databaseException = $this->createDatabaseException(
+            1,
+            'no such table'
+        );
+
+        $statement->method('execute')
+            ->willReturnCallback(
+                function (?array $params = null) use (
+                    &$executeCount,
+                    $databaseException
+                ): bool {
+                    $executeCount++;
+
+                    throw $databaseException;
+                }
+            );
+
+        // PDOをモック化する。
+        $pdo = $this->createMock(PDO::class);
+        $pdo->method('prepare')->willReturn($statement);
+
+        // 待機時間を記録する。
+        $waitTimes = [];
+
+        $wait = static function (int $milliseconds) use (&$waitTimes): void {
+            $waitTimes[] = $milliseconds;
+        };
+
+        $repository = new ReportRepository($pdo, $wait);
+
+        // 例外が伝達され、再試行されないこと。
+        try {
+            $repository->save([
+                'name' => 'テストユーザー',
+                'project_name' => 'テスト案件',
+                'work_status' => 'テスト作業',
+                'issues' => '',
+            ]);
+
+            self::fail('PDOExceptionが発生する必要があります。');
+        } catch (PDOException $exception) {
+            self::assertSame($databaseException, $exception);
+        }
+
+        // 実行は初回の1回だけであること。
+        self::assertSame(1, $executeCount);
+
+        // 待機処理が呼び出されていないこと。
+        self::assertSame([], $waitTimes);
+    }
+}
