@@ -7,7 +7,7 @@ namespace App\Logic;
 /**
  * レポートの入力値を検証する。
  */
-final class ReportValidator
+final class ReportValidator implements ReportValidatorInterface
 {
     /**
      * 各入力項目の最大文字数。

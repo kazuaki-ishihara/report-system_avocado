@@ -13,7 +13,7 @@ use RuntimeException;
 /**
  * レポートの保存・取得を担当する。
  */
-final class ReportRepository
+final class ReportRepository implements ReportRepositoryInterface
 {
     /**
      * 最大実行回数（初回1回＋再試行2回）。
