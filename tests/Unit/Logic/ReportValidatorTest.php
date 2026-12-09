@@ -206,4 +206,27 @@ final class ReportValidatorTest extends TestCase
         // 実際の検証結果が期待値と一致することを確認する。
         self::assertSame($expected, $validator->validate($input));
     }
+
+    /**
+     * UT-VAL-007: 任意項目が空欄の場合、エラーが返されないことを確認する。
+     */
+    public function testUT_VAL_007_ReturnsNoErrorWhenOptionalFieldIsEmpty(): void
+    {
+        // 検証対象のReportValidatorを生成する。
+        $validator = new ReportValidator();
+
+        // 必須項目には正常な値を設定し、任意項目を空文字にする。
+        $input = [
+            'name' => '山田太郎',
+            'project_name' => '案件A',
+            'work_status' => '現場作業状況',
+            'issues' => '',
+        ];
+
+        // エラーがないことを期待する。
+        $expected = [];
+
+        // 実際の検証結果が期待値と一致することを確認する。
+        self::assertSame($expected, $validator->validate($input));
+    }
 }
