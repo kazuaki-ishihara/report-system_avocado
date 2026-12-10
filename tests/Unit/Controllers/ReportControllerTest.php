@@ -153,9 +153,14 @@ final class ReportControllerTest extends TestCase
 
         $logger->expects(self::once())
             ->method('error')
-            ->with(
-                self::isType('string'),
-                $exception
+            ->willReturnCallback(
+                static function (
+                    string $message,
+                    ?Throwable $loggedException
+                ) use ($exception): void {
+                    self::assertNotSame('', $message);
+                    self::assertSame($exception, $loggedException);
+                }
             );
 
         $controller = $this->createController(
@@ -206,9 +211,14 @@ final class ReportControllerTest extends TestCase
 
         $logger->expects(self::once())
             ->method('error')
-            ->with(
-                self::isType('string'),
-                $exception
+            ->willReturnCallback(
+                static function (
+                    string $message,
+                    ?Throwable $loggedException
+                ) use ($exception): void {
+                    self::assertNotSame('', $message);
+                    self::assertSame($exception, $loggedException);
+                }
             );
 
         $controller = $this->createController(
@@ -335,7 +345,7 @@ final class ReportControllerTest extends TestCase
         ReportServiceInterface $service,
         LoggerInterface $logger,
         ?int &$statusCode,
-        array &$headers
+        ?array &$headers
     ): ReportController {
         $statusCode = null;
         $headers = [];
