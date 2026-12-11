@@ -134,6 +134,29 @@ final class Connection
             );
         }
 
+        // データベースファイルに読み取り権限があることを確認する。
+        if (!is_readable($this->databasePath)) {
+            throw new RuntimeException(
+                'データベースファイルに読み取り権限がありません。'
+            );
+        }
+
+        // データベースファイルに書き込み権限があることを確認する。
+        if (!is_writable($this->databasePath)) {
+            throw new RuntimeException(
+                'データベースファイルに書き込み権限がありません。'
+            );
+        }
+
+        // データベースファイルの親ディレクトリに書き込み権限があることを確認する。
+        $parentDirectory = dirname($this->databasePath);
+
+        if (!is_writable($parentDirectory)) {
+            throw new RuntimeException(
+                'データベースファイルの親ディレクトリに書き込み権限がありません。'
+            );
+        }
+
         // データベースファイルのパスを正規化する。
         $realPath = realpath($this->databasePath);
 

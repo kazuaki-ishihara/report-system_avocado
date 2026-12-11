@@ -598,4 +598,260 @@ final class ConnectionTest extends TestCase
             rmdir($tempDirectory);
         }
     }
+
+    /**
+     * UT-CON-010：データベースファイルの読み取り権限がない
+     *
+     * データベースファイルに読み取り権限がない場合、
+     * RuntimeExceptionが送出されることを確認する。
+     *
+     * また、権限検証に失敗した時点で処理が終了し、
+     * PDOファクトリーが呼び出されないことも確認する。
+     */
+    public function testUT_CON_010_RejectsDatabaseFileWithoutReadPermission(): void
+    {
+        // テスト用の一時ディレクトリを作成する。
+        $tempDirectory = sys_get_temp_dir()
+            . '/connection-test-'
+            . bin2hex(random_bytes(8));
+
+        self::assertTrue(mkdir($tempDirectory));
+
+        // データベースファイルを用意する。
+        $databasePath = $tempDirectory . '/reports.sqlite';
+
+        self::assertNotFalse(file_put_contents($databasePath, ''));
+
+        // 元のアクセス権限を記録する。
+        $permissions = fileperms($databasePath);
+
+        self::assertNotFalse($permissions);
+
+        $originalPermissions = $permissions & 0777;
+
+        // PDOファクトリーが呼び出された回数を記録する。
+        $factoryCallCount = 0;
+
+        // 読み取り権限がない場合はPDO生成処理まで到達しない想定とする。
+        $pdoFactory = static function (
+            string $dsn,
+            ?string $username,
+            ?string $password,
+            array $options
+        ) use (&$factoryCallCount): PDO {
+            $factoryCallCount++;
+
+            throw new LogicException(
+                '読み取り権限がない場合、PDOファクトリーが呼び出されてはいけません。'
+            );
+        };
+
+        try {
+            // 所有者の書き込み権限だけを残し、読み取り権限を外す。
+            self::assertTrue(chmod($databasePath, 0200));
+
+            // ファイルのアクセス権限情報を更新する。
+            clearstatcache(true, $databasePath);
+
+            // 読み取り権限がない状態になったことを確認する。
+            self::assertFalse(is_readable($databasePath));
+
+            try {
+                $connection = new Connection($databasePath, $pdoFactory);
+                $connection->connect();
+
+                // 例外が送出されず接続処理が完了した場合はテスト失敗とする。
+                self::fail(
+                    '読み取り権限がない場合、RuntimeExceptionが必要です。'
+                );
+            } catch (RuntimeException $exception) {
+                // 読み取り権限がない場合に適切な例外が送出されたことを確認する。
+                self::assertInstanceOf(
+                    RuntimeException::class,
+                    $exception
+                );
+            }
+
+            // PDOファクトリーが呼び出されていないことを確認する。
+            self::assertSame(0, $factoryCallCount);
+        } finally {
+            // 元のアクセス権限に戻す。
+            chmod($databasePath, $originalPermissions);
+
+            // テスト用ファイルと一時ディレクトリを削除する。
+            unlink($databasePath);
+            rmdir($tempDirectory);
+        }
+    }
+
+    /**
+     * UT-CON-011：データベースファイルの書き込み権限がない
+     *
+     * データベースファイルに書き込み権限がない場合、
+     * RuntimeExceptionが送出されることを確認する。
+     *
+     * また、権限検証に失敗した時点で処理が終了し、
+     * PDOファクトリーが呼び出されないことも確認する。
+     */
+    public function testUT_CON_011_RejectsDatabaseFileWithoutWritePermission(): void
+    {
+        // テスト用の一時ディレクトリを作成する。
+        $tempDirectory = sys_get_temp_dir()
+            . '/connection-test-'
+            . bin2hex(random_bytes(8));
+
+        self::assertTrue(mkdir($tempDirectory));
+
+        // データベースファイルを用意する。
+        $databasePath = $tempDirectory . '/reports.sqlite';
+
+        self::assertNotFalse(file_put_contents($databasePath, ''));
+
+        // 元のアクセス権限を記録する。
+        $permissions = fileperms($databasePath);
+
+        self::assertNotFalse($permissions);
+
+        $originalPermissions = $permissions & 0777;
+
+        // PDOファクトリーが呼び出された回数を記録する。
+        $factoryCallCount = 0;
+
+        // 書き込み権限がない場合はPDO生成処理まで到達しない想定とする。
+        $pdoFactory = static function (
+            string $dsn,
+            ?string $username,
+            ?string $password,
+            array $options
+        ) use (&$factoryCallCount): PDO {
+            $factoryCallCount++;
+
+            throw new LogicException(
+                '書き込み権限がない場合、PDOファクトリーが呼び出されてはいけません。'
+            );
+        };
+
+        try {
+            // 所有者の読み取り権限だけを残し、書き込み権限を外す。
+            self::assertTrue(chmod($databasePath, 0400));
+
+            // ファイルのアクセス権限情報を更新する。
+            clearstatcache(true, $databasePath);
+
+            // 書き込み権限がない状態になったことを確認する。
+            self::assertFalse(is_writable($databasePath));
+
+            try {
+                $connection = new Connection($databasePath, $pdoFactory);
+                $connection->connect();
+
+                // 例外が送出されず接続処理が完了した場合はテスト失敗とする。
+                self::fail(
+                    '書き込み権限がない場合、RuntimeExceptionが必要です。'
+                );
+            } catch (RuntimeException $exception) {
+                // 書き込み権限がない場合に適切な例外が送出されたことを確認する。
+                self::assertInstanceOf(
+                    RuntimeException::class,
+                    $exception
+                );
+            }
+
+            // PDOファクトリーが呼び出されていないことを確認する。
+            self::assertSame(0, $factoryCallCount);
+        } finally {
+            // 元のアクセス権限に戻す。
+            chmod($databasePath, $originalPermissions);
+
+            // テスト用ファイルと一時ディレクトリを削除する。
+            unlink($databasePath);
+            rmdir($tempDirectory);
+        }
+    }
+
+    /**
+     * UT-CON-012：データベースファイルの親ディレクトリに書き込み権限がない
+     *
+     * 親ディレクトリに書き込み権限がない場合、
+     * RuntimeExceptionが送出されることを確認する。
+     *
+     * また、権限検証に失敗した時点で処理が終了し、
+     * PDOファクトリーが呼び出されないことも確認する。
+     */
+    public function testUT_CON_012_RejectsParentDirectoryWithoutWritePermission(): void
+    {
+        // テスト用の一時ディレクトリを作成する。
+        $tempDirectory = sys_get_temp_dir()
+            . '/connection-test-'
+            . bin2hex(random_bytes(8));
+
+        self::assertTrue(mkdir($tempDirectory));
+
+        // データベースファイルを用意する。
+        $databasePath = $tempDirectory . '/reports.sqlite';
+
+        self::assertNotFalse(file_put_contents($databasePath, ''));
+
+        // 元のディレクトリのアクセス権限を記録する。
+        $permissions = fileperms($tempDirectory);
+
+        self::assertNotFalse($permissions);
+
+        $originalPermissions = $permissions & 0777;
+
+        // PDOファクトリーが呼び出された回数を記録する。
+        $factoryCallCount = 0;
+
+        // 親ディレクトリに書き込み権限がない場合は、
+        // PDO生成処理まで到達しない想定とする。
+        $pdoFactory = static function (
+            string $dsn,
+            ?string $username,
+            ?string $password,
+            array $options
+        ) use (&$factoryCallCount): PDO {
+            $factoryCallCount++;
+
+            throw new LogicException(
+                '親ディレクトリに書き込み権限がない場合、PDOファクトリーが呼び出されてはいけません。'
+            );
+        };
+
+        try {
+            // 所有者の読み取り・実行権限だけを残し、書き込み権限を外す。
+            self::assertTrue(chmod($tempDirectory, 0500));
+
+            // ディレクトリのアクセス権限情報を更新する。
+            clearstatcache(true, $tempDirectory);
+
+            // 親ディレクトリに書き込み権限がない状態になったことを確認する。
+            self::assertFalse(is_writable($tempDirectory));
+
+            try {
+                $connection = new Connection($databasePath, $pdoFactory);
+                $connection->connect();
+
+                // 例外が送出されず接続処理が完了した場合はテスト失敗とする。
+                self::fail(
+                    '親ディレクトリに書き込み権限がない場合、RuntimeExceptionが必要です。'
+                );
+            } catch (RuntimeException $exception) {
+                // 権限がない場合に適切な例外が送出されたことを確認する。
+                self::assertInstanceOf(
+                    RuntimeException::class,
+                    $exception
+                );
+            }
+
+            // PDOファクトリーが呼び出されていないことを確認する。
+            self::assertSame(0, $factoryCallCount);
+        } finally {
+            // 元のディレクトリのアクセス権限に戻す。
+            chmod($tempDirectory, $originalPermissions);
+
+            // テスト用ファイルと一時ディレクトリを削除する。
+            unlink($databasePath);
+            rmdir($tempDirectory);
+        }
+    }
 }
