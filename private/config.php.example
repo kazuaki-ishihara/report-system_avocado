@@ -1,0 +1,18 @@
+<?php
+
+return [
+    // データベースファイルのパス（絶対パス）
+    'database_path' => '/path/to/database.sqlite',
+
+    // ログファイルのパス（絶対パス）
+    'log_path' => '/path/to/application.log',
+
+    // デバッグモード
+    'debug' => true,
+
+    // タイムゾーン
+    'timezone' => 'Asia/Tokyo',
+
+    // ログレベル（ERROR / WARNING / INFO）
+    'log_level' => 'INFO',
+];
