@@ -1,0 +1,8 @@
+<?php
+
+// 非公開領域のルートパス
+// 実際に使用するときは、環境に応じた絶対パスに置き換える
+define('PRIVATE_ROOT', '/path/to/non-public/root');
+
+// 非公開領域の基本設定ファイルを読み込む
+return require PRIVATE_ROOT . '/private/config.php';
