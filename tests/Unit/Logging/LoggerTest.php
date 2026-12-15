@@ -192,8 +192,5 @@ final class LoggerTest extends TestCase
         $result = $logger->info('出力失敗テスト');
 
         self::assertFalse($result);
-
-        // ログ出力に失敗しても後続処理を継続できること。
-        self::assertTrue(true);
     }
 }
