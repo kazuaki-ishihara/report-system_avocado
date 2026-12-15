@@ -193,4 +193,19 @@ final class LoggerTest extends TestCase
 
         self::assertFalse($result);
     }
+
+    /**
+     * UT-LOG-006
+     *
+     * 不正なログレベルが指定された場合に例外が送出されること。
+     */
+    public function testUT_LOG_006_ThrowsExceptionForInvalidLogLevel(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new Logger(
+            $this->tempDir . '/test.log',
+            'DEBUG'
+        );
+    }
 }
