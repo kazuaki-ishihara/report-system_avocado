@@ -169,4 +169,103 @@ final class ReportServiceTest extends TestCase
             'errors' => $errors,
         ], $result);
     }
+
+    /**
+     * UT-SVC-004
+     *
+     * レポート一覧取得時にRepositoryへ処理を委譲し、
+     * Repositoryから返された一覧をそのまま返すことを確認する。
+     */
+    public function testUT_SVC_004_FindsAllReports(): void
+    {
+        $reports = [
+            ['id' => 1, 'name' => 'ユーザーA'],
+            ['id' => 2, 'name' => 'ユーザーB'],
+        ];
+
+        // Repositoryの一覧取得処理と呼び出し回数を確認するためのテスト用オブジェクト。
+        $repository = new class($reports) implements ReportRepositoryInterface {
+            public int $callCount = 0;
+
+            public function __construct(private array $reports)
+            {
+            }
+
+            public function save(array $input): array
+            {
+                throw new LogicException('このテストでは使用しません。');
+            }
+
+            public function findAll(): array
+            {
+                $this->callCount++;
+
+                return $this->reports;
+            }
+        };
+
+        $validator = $this->createMock(ReportValidatorInterface::class);
+        $service = new ReportService($validator, $repository);
+
+        $result = $service->findAll();
+
+        // Repositoryの取得結果がそのまま返されることを確認する。
+        self::assertSame($reports, $result);
+
+        // Repositoryの一覧取得処理が1回だけ呼び出されたことを確認する。
+        self::assertSame(1, $repository->callCount);
+    }
+
+    /**
+     * UT-SVC-005
+     *
+     * レポート詳細取得時に指定IDをRepositoryへ渡し、
+     * Repositoryから返された詳細をそのまま返すことを確認する。
+     */
+    public function testUT_SVC_005_FindsReportById(): void
+    {
+        $report = ['id' => 1, 'name' => 'テストユーザー'];
+
+        // Repositoryに渡されたIDと呼び出し回数を確認するためのテスト用オブジェクト。
+        $repository = new class($report) implements ReportRepositoryInterface {
+            public int $callCount = 0;
+            public ?int $requestedId = null;
+
+            public function __construct(private array $report)
+            {
+            }
+
+            public function save(array $input): array
+            {
+                throw new LogicException('このテストでは使用しません。');
+            }
+
+            public function findAll(): array
+            {
+                throw new LogicException('このテストでは使用しません。');
+            }
+
+            public function findById(int $id): ?array
+            {
+                $this->callCount++;
+                $this->requestedId = $id;
+
+                return $this->report;
+            }
+        };
+
+        $validator = $this->createMock(ReportValidatorInterface::class);
+        $service = new ReportService($validator, $repository);
+
+        $result = $service->findById(1);
+
+        // Repositoryの取得結果がそのまま返されることを確認する。
+        self::assertSame($report, $result);
+
+        // Repositoryの詳細取得処理が1回だけ呼び出されたことを確認する。
+        self::assertSame(1, $repository->callCount);
+
+        // 指定したIDがRepositoryへ渡されたことを確認する。
+        self::assertSame(1, $repository->requestedId);
+    }
 }
