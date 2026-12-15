@@ -157,9 +157,11 @@ final class ReportControllerTest extends TestCase
                 static function (
                     string $message,
                     ?Throwable $loggedException
-                ) use ($exception): void {
+                ) use ($exception): bool {
                     self::assertNotSame('', $message);
                     self::assertSame($exception, $loggedException);
+
+                    return true;
                 }
             );
 
@@ -215,9 +217,11 @@ final class ReportControllerTest extends TestCase
                 static function (
                     string $message,
                     ?Throwable $loggedException
-                ) use ($exception): void {
+                ) use ($exception): bool {
                     self::assertNotSame('', $message);
                     self::assertSame($exception, $loggedException);
+
+                    return true;
                 }
             );
 
