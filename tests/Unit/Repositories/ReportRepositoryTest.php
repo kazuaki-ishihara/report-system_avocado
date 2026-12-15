@@ -293,4 +293,134 @@ final class ReportRepositoryTest extends TestCase
             'issues' => '',
         ]);
     }
+
+    /**
+     * UT-REPO-005
+     *
+     * レポート一覧を取得し、作成日時の降順で取得するSQLが
+     * 実行され、取得したレコード配列が返されること。
+     */
+    public function testUT_REPO_005_FindsAllReportsInCreatedAtDescendingOrder(): void
+    {
+        // 一覧取得結果を設定する。
+        $reports = [
+            ['id' => 2, 'name' => 'ユーザーB'],
+            ['id' => 1, 'name' => 'ユーザーA'],
+        ];
+
+        // 一覧取得用のPDOStatementをモック化する。
+        $statement = $this->createMock(PDOStatement::class);
+
+        $statement->expects(self::once())
+            ->method('execute')
+            ->with([])
+            ->willReturn(true);
+
+        $statement->expects(self::once())
+            ->method('fetchAll')
+            ->with(PDO::FETCH_ASSOC)
+            ->willReturn($reports);
+
+        // PDOが一覧取得SQLを準備することを確認する。
+        $pdo = $this->createMock(PDO::class);
+
+        $pdo->expects(self::once())
+            ->method('prepare')
+            ->with(self::callback(
+                static fn (string $sql): bool =>
+                    str_contains($sql, 'ORDER BY created_at DESC')
+            ))
+            ->willReturn($statement);
+
+        $repository = new ReportRepository($pdo);
+
+        // 一覧取得結果がそのまま返されること。
+        self::assertSame($reports, $repository->findAll());
+    }
+
+    /**
+     * UT-REPO-006
+     *
+     * 指定IDのレポートを取得し、取得したレコード配列が
+     * 返されること。
+     */
+    public function testUT_REPO_006_FindsReportById(): void
+    {
+        $reportId = 10;
+
+        // 詳細取得結果を設定する。
+        $report = [
+            'id' => $reportId,
+            'name' => 'テストユーザー',
+        ];
+
+        // 詳細取得用のPDOStatementをモック化する。
+        $statement = $this->createMock(PDOStatement::class);
+
+        $statement->expects(self::once())
+            ->method('execute')
+            ->with([':id' => $reportId])
+            ->willReturn(true);
+
+        $statement->expects(self::once())
+            ->method('fetch')
+            ->with(PDO::FETCH_ASSOC)
+            ->willReturn($report);
+
+        // 指定IDを条件とするSQLが準備されることを確認する。
+        $pdo = $this->createMock(PDO::class);
+
+        $pdo->expects(self::once())
+            ->method('prepare')
+            ->with(self::callback(
+                static fn (string $sql): bool =>
+                    str_contains($sql, 'WHERE id = :id')
+            ))
+            ->willReturn($statement);
+
+        $repository = new ReportRepository($pdo);
+
+        // 指定IDのレポートが返されること。
+        self::assertSame($report, $repository->findById($reportId));
+    }
+
+    /**
+     * UT-REPO-007
+     *
+     * 指定IDのレポートが存在しない場合、
+     * nullが返されること。
+     */
+    public function testUT_REPO_007_ReturnsNullWhenReportDoesNotExist(): void
+    {
+        $reportId = 999;
+
+        // 該当レポートが存在しない状態を設定する。
+        $statement = $this->createMock(PDOStatement::class);
+
+        $statement->expects(self::once())
+            ->method('execute')
+            ->with([':id' => $reportId])
+            ->willReturn(true);
+
+        $statement->expects(self::once())
+            ->method('fetch')
+            ->with(PDO::FETCH_ASSOC)
+            ->willReturn(false);
+
+        // 指定IDを条件とするSQLが準備されることを確認する。
+        $pdo = $this->createMock(PDO::class);
+
+        $pdo->expects(self::once())
+            ->method('prepare')
+            ->with(self::callback(
+                static fn (string $sql): bool =>
+                    str_contains($sql, 'WHERE id = :id')
+            ))
+            ->willReturn($statement);
+
+        $repository = new ReportRepository($pdo);
+
+        // 対象が存在しない場合はnullが返されること。
+        self::assertNull($repository->findById($reportId));
+    }
 }
