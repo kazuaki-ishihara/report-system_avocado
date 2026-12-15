@@ -15,4 +15,7 @@ return [
 
     // ログレベル（ERROR / WARNING / INFO）
     'log_level' => 'INFO',
+
+    // 実行環境（local / production）
+    'environment' => 'local',
 ];
