@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\\Logging\\Logger;
-use PHPUnit\\Framework\\TestCase;
+use App\Logging\Logger;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Loggerの単体テスト
