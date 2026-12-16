@@ -202,6 +202,11 @@ final class ReportServiceTest extends TestCase
 
                 return $this->reports;
             }
+
+            public function findById(int $id): ?array
+            {
+                throw new LogicException('このテストでは使用しません。');
+            }
         };
 
         $validator = $this->createMock(ReportValidatorInterface::class);

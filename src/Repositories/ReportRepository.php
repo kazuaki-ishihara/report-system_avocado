@@ -129,6 +129,63 @@ final class ReportRepository implements ReportRepositoryInterface
     }
 
     /**
+     * レポート一覧を作成日時の降順で取得する。
+     *
+     * @return array<int, array<string, mixed>> レポート一覧
+     */
+    public function findAll(): array
+    {
+        // レポート一覧を作成日時の降順で取得する。
+        $statement = $this->pdo->prepare(
+            'SELECT
+                id,
+                name,
+                project_name,
+                work_status,
+                issues,
+                created_at,
+                updated_at
+            FROM reports
+            ORDER BY created_at DESC'
+        );
+
+        $this->executeWithRetry($statement, []);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * 指定IDのレポートを取得する。
+     *
+     * @param int $id レポートID
+     * @return array<string, mixed>|null レポート。存在しない場合はnull
+     */
+    public function findById(int $id): ?array
+    {
+        // 指定IDのレポートを取得する。
+        $statement = $this->pdo->prepare(
+            'SELECT
+                id,
+                name,
+                project_name,
+                work_status,
+                issues,
+                created_at,
+                updated_at
+            FROM reports
+            WHERE id = :id'
+        );
+
+        $this->executeWithRetry($statement, [
+            ':id' => $id,
+        ]);
+
+        $report = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return is_array($report) ? $report : null;
+    }
+
+    /**
      * SQLを実行し、busy／lockedエラーの場合だけ再試行する。
      *
      * @param PDOStatement $statement 実行するSQL文
