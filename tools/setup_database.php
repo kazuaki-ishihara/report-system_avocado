@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // データベースファイルのパスを取得する
 $databasePath = $config['database_path'] ?? null;
 
@@ -86,13 +88,13 @@ try {
             issues TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
-        )"
+        )",
     );
 
     // created_atのインデックスを作成する
     $pdo->exec(
         "CREATE INDEX idx_reports_created_at
-        ON reports (created_at)"
+        ON reports (created_at)",
     );
 
     // トランザクションを確定する

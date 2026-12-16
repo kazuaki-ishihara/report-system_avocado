@@ -34,7 +34,7 @@ final class Connection
      */
     public function __construct(
         string $databasePath,
-        ?callable $pdoFactory = null
+        ?callable $pdoFactory = null,
     ) {
         $this->databasePath = $databasePath;
         $this->pdoFactory = $pdoFactory;
@@ -92,14 +92,14 @@ final class Connection
         // 空文字または空白文字だけのパスを拒否する。
         if (trim($this->databasePath) === '') {
             throw new RuntimeException(
-                'データベースファイルのパスが指定されていません。'
+                'データベースファイルのパスが指定されていません。',
             );
         }
 
         // Linux環境では、絶対パスは / から始まる。
         if ($this->databasePath[0] !== '/') {
             throw new RuntimeException(
-                'データベースファイルには絶対パスを指定してください。'
+                'データベースファイルには絶対パスを指定してください。',
             );
         }
 
@@ -115,7 +115,7 @@ final class Connection
 
             if (is_link($currentPath)) {
                 throw new RuntimeException(
-                    'シンボリックリンクはデータベースファイルのパスに指定できません。'
+                    'シンボリックリンクはデータベースファイルのパスに指定できません。',
                 );
             }
         }
@@ -123,28 +123,28 @@ final class Connection
         // データベースファイルが存在しない場合は接続を中止する。
         if (!file_exists($this->databasePath)) {
             throw new RuntimeException(
-                'データベースファイルが存在しません。'
+                'データベースファイルが存在しません。',
             );
         }
 
         // データベースファイルが通常ファイルであることを確認する。
         if (!is_file($this->databasePath)) {
             throw new RuntimeException(
-                'データベースファイルには通常ファイルを指定してください。'
+                'データベースファイルには通常ファイルを指定してください。',
             );
         }
 
         // データベースファイルに読み取り権限があることを確認する。
         if (!is_readable($this->databasePath)) {
             throw new RuntimeException(
-                'データベースファイルに読み取り権限がありません。'
+                'データベースファイルに読み取り権限がありません。',
             );
         }
 
         // データベースファイルに書き込み権限があることを確認する。
         if (!is_writable($this->databasePath)) {
             throw new RuntimeException(
-                'データベースファイルに書き込み権限がありません。'
+                'データベースファイルに書き込み権限がありません。',
             );
         }
 
@@ -153,7 +153,7 @@ final class Connection
 
         if (!is_writable($parentDirectory)) {
             throw new RuntimeException(
-                'データベースファイルの親ディレクトリに書き込み権限がありません。'
+                'データベースファイルの親ディレクトリに書き込み権限がありません。',
             );
         }
 
@@ -162,7 +162,7 @@ final class Connection
 
         if ($realPath === false) {
             throw new RuntimeException(
-                'データベースファイルのパスを正規化できません。'
+                'データベースファイルのパスを正規化できません。',
             );
         }
 

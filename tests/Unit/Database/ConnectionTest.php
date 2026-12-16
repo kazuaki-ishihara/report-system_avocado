@@ -57,12 +57,12 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use (&$factoryCallCount): PDO {
             $factoryCallCount++;
 
             throw new LogicException(
-                '不正なパスではPDOファクトリーが呼び出されてはいけません。'
+                '不正なパスではPDOファクトリーが呼び出されてはいけません。',
             );
         };
 
@@ -75,13 +75,13 @@ final class ConnectionTest extends TestCase
 
                     // 例外が送出されず接続処理が完了した場合はテスト失敗とする。
                     self::fail(
-                        $description . 'の場合、RuntimeExceptionが必要です。'
+                        $description . 'の場合、RuntimeExceptionが必要です。',
                     );
                 } catch (RuntimeException $exception) {
                     // 不正なパスとして適切な例外が送出されたことを確認する。
                     self::assertInstanceOf(
                         RuntimeException::class,
-                        $exception
+                        $exception,
                     );
                 }
             }
@@ -125,12 +125,12 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use (&$factoryCallCount): PDO {
             $factoryCallCount++;
 
             throw new LogicException(
-                '存在しないデータベースファイルではPDOファクトリーが呼び出されてはいけません。'
+                '存在しないデータベースファイルではPDOファクトリーが呼び出されてはいけません。',
             );
         };
 
@@ -144,13 +144,13 @@ final class ConnectionTest extends TestCase
 
                 // 例外が送出されず接続処理が完了した場合はテスト失敗とする。
                 self::fail(
-                    '存在しないデータベースファイルの場合、RuntimeExceptionが必要です。'
+                    '存在しないデータベースファイルの場合、RuntimeExceptionが必要です。',
                 );
             } catch (RuntimeException $exception) {
                 // ファイルが存在しない場合に適切な例外が送出されたことを確認する。
                 self::assertInstanceOf(
                     RuntimeException::class,
-                    $exception
+                    $exception,
                 );
             }
 
@@ -196,7 +196,7 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use (&$factoryCallCount, $expectedPdo): PDO {
             $factoryCallCount++;
 
@@ -260,7 +260,7 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use (&$actualDsn, $expectedPdo): PDO {
             $actualDsn = $dsn;
 
@@ -275,7 +275,7 @@ final class ConnectionTest extends TestCase
             // 正規化されたパスを使用したDSNであることを確認する。
             self::assertSame(
                 'sqlite:' . $normalizedPath,
-                $actualDsn
+                $actualDsn,
             );
         } finally {
             // テスト用ファイルと一時ディレクトリを削除する。
@@ -313,7 +313,7 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use (&$actualArguments, $expectedPdo): PDO {
             $actualArguments = [
                 'dsn' => $dsn,
@@ -333,7 +333,7 @@ final class ConnectionTest extends TestCase
             // PDOファクトリーに渡された接続情報を確認する。
             self::assertSame(
                 'sqlite:' . realpath($databaseFilePath),
-                $actualArguments['dsn']
+                $actualArguments['dsn'],
             );
 
             self::assertNull($actualArguments['username']);
@@ -344,7 +344,7 @@ final class ConnectionTest extends TestCase
                 [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 ],
-                $actualArguments['options']
+                $actualArguments['options'],
             );
         } finally {
             // テスト用ファイルと一時ディレクトリを削除する。
@@ -387,7 +387,7 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use ($expectedPdo): PDO {
             return $expectedPdo;
         };
@@ -432,7 +432,7 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use ($expectedException): PDO {
             throw $expectedException;
         };
@@ -449,7 +449,7 @@ final class ConnectionTest extends TestCase
             } catch (PDOException $actualException) {
                 self::assertSame(
                     $expectedException,
-                    $actualException
+                    $actualException,
                 );
             }
         } finally {
@@ -489,7 +489,7 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use (&$factoryCallCount, $expectedPdo): PDO {
             $factoryCallCount++;
 
@@ -514,7 +514,7 @@ final class ConnectionTest extends TestCase
             } catch (PDOException $exception) {
                 self::assertSame(
                     '最初の接続に失敗しました。',
-                    $exception->getMessage()
+                    $exception->getMessage(),
                 );
             }
 
@@ -562,12 +562,12 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use (&$factoryCallCount): PDO {
             $factoryCallCount++;
 
             throw new LogicException(
-                'ディレクトリの場合はPDOファクトリーが呼び出されてはいけません。'
+                'ディレクトリの場合はPDOファクトリーが呼び出されてはいけません。',
             );
         };
 
@@ -581,13 +581,13 @@ final class ConnectionTest extends TestCase
 
                 // 例外が送出されず接続処理が完了した場合はテスト失敗とする。
                 self::fail(
-                    'ディレクトリの場合、RuntimeExceptionが必要です。'
+                    'ディレクトリの場合、RuntimeExceptionが必要です。',
                 );
             } catch (RuntimeException $exception) {
                 // ディレクトリの場合に適切な例外が送出されたことを確認する。
                 self::assertInstanceOf(
                     RuntimeException::class,
-                    $exception
+                    $exception,
                 );
             }
 
@@ -637,12 +637,12 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use (&$factoryCallCount): PDO {
             $factoryCallCount++;
 
             throw new LogicException(
-                '読み取り権限がない場合、PDOファクトリーが呼び出されてはいけません。'
+                '読み取り権限がない場合、PDOファクトリーが呼び出されてはいけません。',
             );
         };
 
@@ -662,13 +662,13 @@ final class ConnectionTest extends TestCase
 
                 // 例外が送出されず接続処理が完了した場合はテスト失敗とする。
                 self::fail(
-                    '読み取り権限がない場合、RuntimeExceptionが必要です。'
+                    '読み取り権限がない場合、RuntimeExceptionが必要です。',
                 );
             } catch (RuntimeException $exception) {
                 // 読み取り権限がない場合に適切な例外が送出されたことを確認する。
                 self::assertInstanceOf(
                     RuntimeException::class,
-                    $exception
+                    $exception,
                 );
             }
 
@@ -722,12 +722,12 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use (&$factoryCallCount): PDO {
             $factoryCallCount++;
 
             throw new LogicException(
-                '書き込み権限がない場合、PDOファクトリーが呼び出されてはいけません。'
+                '書き込み権限がない場合、PDOファクトリーが呼び出されてはいけません。',
             );
         };
 
@@ -747,13 +747,13 @@ final class ConnectionTest extends TestCase
 
                 // 例外が送出されず接続処理が完了した場合はテスト失敗とする。
                 self::fail(
-                    '書き込み権限がない場合、RuntimeExceptionが必要です。'
+                    '書き込み権限がない場合、RuntimeExceptionが必要です。',
                 );
             } catch (RuntimeException $exception) {
                 // 書き込み権限がない場合に適切な例外が送出されたことを確認する。
                 self::assertInstanceOf(
                     RuntimeException::class,
-                    $exception
+                    $exception,
                 );
             }
 
@@ -808,12 +808,12 @@ final class ConnectionTest extends TestCase
             string $dsn,
             ?string $username,
             ?string $password,
-            array $options
+            array $options,
         ) use (&$factoryCallCount): PDO {
             $factoryCallCount++;
 
             throw new LogicException(
-                '親ディレクトリに書き込み権限がない場合、PDOファクトリーが呼び出されてはいけません。'
+                '親ディレクトリに書き込み権限がない場合、PDOファクトリーが呼び出されてはいけません。',
             );
         };
 
@@ -833,13 +833,13 @@ final class ConnectionTest extends TestCase
 
                 // 例外が送出されず接続処理が完了した場合はテスト失敗とする。
                 self::fail(
-                    '親ディレクトリに書き込み権限がない場合、RuntimeExceptionが必要です。'
+                    '親ディレクトリに書き込み権限がない場合、RuntimeExceptionが必要です。',
                 );
             } catch (RuntimeException $exception) {
                 // 権限がない場合に適切な例外が送出されたことを確認する。
                 self::assertInstanceOf(
                     RuntimeException::class,
-                    $exception
+                    $exception,
                 );
             }
 

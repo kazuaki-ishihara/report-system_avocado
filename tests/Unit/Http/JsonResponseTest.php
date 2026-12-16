@@ -29,7 +29,7 @@ final class JsonResponseTest extends TestCase
             },
             static function (int $code) use (&$statusCode): void {
                 $statusCode = $code;
-            }
+            },
         );
 
         // JSON出力を取得する。
@@ -37,7 +37,7 @@ final class JsonResponseTest extends TestCase
 
         $response->send(
             ['report' => ['id' => 1]],
-            200
+            200,
         );
 
         $output = ob_get_clean();
@@ -48,13 +48,13 @@ final class JsonResponseTest extends TestCase
         // Content-Typeが正しく設定されること。
         self::assertContains(
             'Content-Type: application/json; charset=utf-8',
-            $headers
+            $headers,
         );
 
         // JSON形式で出力されること。
         self::assertSame(
             ['report' => ['id' => 1]],
-            json_decode($output, true)
+            json_decode($output, true),
         );
     }
 
@@ -76,7 +76,7 @@ final class JsonResponseTest extends TestCase
             },
             static function (int $code) use (&$statusCode): void {
                 $statusCode = $code;
-            }
+            },
         );
 
         $data = [
@@ -102,7 +102,7 @@ final class JsonResponseTest extends TestCase
         // Content-Typeが正しく設定されること。
         self::assertContains(
             'Content-Type: application/json; charset=utf-8',
-            $headers
+            $headers,
         );
 
         // JSON形式で出力されること。
@@ -113,7 +113,7 @@ final class JsonResponseTest extends TestCase
         // 日本語が文字化けせず出力されること。
         self::assertStringContainsString(
             '入力内容に誤りがあります。',
-            $output
+            $output,
         );
     }
 }

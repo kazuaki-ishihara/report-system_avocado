@@ -46,7 +46,7 @@ final class ReportRepository implements ReportRepositoryInterface
      */
     public function __construct(
         PDO $pdo,
-        ?callable $wait = null
+        ?callable $wait = null,
     ) {
         $this->pdo = $pdo;
 
@@ -54,7 +54,7 @@ final class ReportRepository implements ReportRepositoryInterface
             ? static function (int $milliseconds): void {
                 usleep($milliseconds * 1000);
             }
-            : Closure::fromCallable($wait);
+        : Closure::fromCallable($wait);
     }
 
     /**
@@ -84,7 +84,7 @@ final class ReportRepository implements ReportRepositoryInterface
                 :issues,
                 :created_at,
                 :updated_at
-            )'
+            )',
         );
 
         $this->executeWithRetry($insertStatement, [
@@ -110,7 +110,7 @@ final class ReportRepository implements ReportRepositoryInterface
                 created_at,
                 updated_at
             FROM reports
-            WHERE id = :id'
+            WHERE id = :id',
         );
 
         $this->executeWithRetry($selectStatement, [
@@ -121,7 +121,7 @@ final class ReportRepository implements ReportRepositoryInterface
 
         if (!is_array($report)) {
             throw new RuntimeException(
-                '保存後のレポートを取得できませんでした。'
+                '保存後のレポートを取得できませんでした。',
             );
         }
 
@@ -146,7 +146,7 @@ final class ReportRepository implements ReportRepositoryInterface
                 created_at,
                 updated_at
             FROM reports
-            ORDER BY created_at DESC'
+            ORDER BY created_at DESC',
         );
 
         $this->executeWithRetry($statement, []);
@@ -173,7 +173,7 @@ final class ReportRepository implements ReportRepositoryInterface
                 created_at,
                 updated_at
             FROM reports
-            WHERE id = :id'
+            WHERE id = :id',
         );
 
         $this->executeWithRetry($statement, [
@@ -193,7 +193,7 @@ final class ReportRepository implements ReportRepositoryInterface
      */
     private function executeWithRetry(
         PDOStatement $statement,
-        array $params
+        array $params,
     ): void {
         for ($attempt = 0; $attempt < self::MAX_ATTEMPTS; $attempt++) {
             try {
@@ -227,7 +227,7 @@ final class ReportRepository implements ReportRepositoryInterface
      * @param PDOException $exception データベース例外
      */
     private function isBusyOrLocked(
-        PDOException $exception
+        PDOException $exception,
     ): bool {
         $errorCode = $exception->errorInfo[1] ?? null;
 

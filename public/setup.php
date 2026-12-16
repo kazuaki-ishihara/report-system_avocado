@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // 削除に失敗したファイルをエラーログに記録する
                         error_log(
                             '初期設定用ファイルの削除に失敗しました: '
-                            . implode(', ', $failedFiles)
+                            . implode(', ', $failedFiles),
                         );
 
                         http_response_code(500);

@@ -31,11 +31,11 @@ final class Logger implements LoggerInterface
      */
     public function __construct(
         private string $logPath,
-        private string $logLevel
+        private string $logLevel,
     ) {
         if (!isset(self::LOG_LEVELS[$logLevel])) {
             throw new InvalidArgumentException(
-                'ログレベルの設定値が不正です。'
+                'ログレベルの設定値が不正です。',
             );
         }
     }
@@ -61,7 +61,7 @@ final class Logger implements LoggerInterface
      */
     public function error(
         string $message,
-        ?Throwable $exception = null
+        ?Throwable $exception = null,
     ): bool {
         return $this->writeLog('ERROR', $message, $exception);
     }
@@ -72,7 +72,7 @@ final class Logger implements LoggerInterface
     private function writeLog(
         string $level,
         string $message,
-        ?Throwable $exception = null
+        ?Throwable $exception = null,
     ): bool {
         // 設定されたログレベルより優先順位が低い場合は出力しない。
         // 出力対象外は正常な処理として扱う。
@@ -88,7 +88,7 @@ final class Logger implements LoggerInterface
             "%s [%s] %s",
             date('Y-m-d H:i:s'),
             $level,
-            $message
+            $message,
         );
 
         // 例外情報が指定されている場合は詳細情報を追加する。
@@ -99,7 +99,7 @@ final class Logger implements LoggerInterface
                 $exception->getMessage(),
                 $exception->getFile(),
                 $exception->getLine(),
-                $exception->getTraceAsString()
+                $exception->getTraceAsString(),
             );
         }
 
@@ -110,7 +110,7 @@ final class Logger implements LoggerInterface
         $written = @file_put_contents(
             $this->logPath,
             $logEntry,
-            FILE_APPEND | LOCK_EX
+            FILE_APPEND | LOCK_EX,
         );
 
         // 全バイトを書き込めた場合のみ成功とする。

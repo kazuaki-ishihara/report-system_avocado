@@ -18,7 +18,7 @@ final class ReportRepositoryTest extends TestCase
      */
     private function createDatabaseException(
         int $errorCode,
-        string $message
+        string $message,
     ): PDOException {
         $exception = new PDOException($message);
         $exception->errorInfo = [
@@ -52,12 +52,12 @@ final class ReportRepositoryTest extends TestCase
                     if ($insertExecuteCount === 1) {
                         throw $this->createDatabaseException(
                             261,
-                            'database is locked'
+                            'database is locked',
                         );
                     }
 
                     return true;
-                }
+                },
             );
 
         // SELECT用のPDOStatementをモック化する。
@@ -81,7 +81,7 @@ final class ReportRepositoryTest extends TestCase
         $pdo->method('prepare')
             ->willReturnOnConsecutiveCalls(
                 $insertStatement,
-                $selectStatement
+                $selectStatement,
             );
 
         $pdo->method('lastInsertId')->willReturn('1');
@@ -129,7 +129,7 @@ final class ReportRepositoryTest extends TestCase
 
         $lastException = $this->createDatabaseException(
             6,
-            'database table is locked'
+            'database table is locked',
         );
 
         $statement->method('execute')
@@ -141,7 +141,7 @@ final class ReportRepositoryTest extends TestCase
                     $executeCount++;
 
                     throw $lastException;
-                }
+                },
             );
 
         // PDOをモック化する。
@@ -193,7 +193,7 @@ final class ReportRepositoryTest extends TestCase
 
         $databaseException = $this->createDatabaseException(
             1,
-            'no such table'
+            'no such table',
         );
 
         $statement->method('execute')
@@ -205,7 +205,7 @@ final class ReportRepositoryTest extends TestCase
                     $executeCount++;
 
                     throw $databaseException;
-                }
+                },
             );
 
         // PDOをモック化する。
@@ -276,7 +276,7 @@ final class ReportRepositoryTest extends TestCase
         $pdo->method('prepare')
             ->willReturnOnConsecutiveCalls(
                 $insertStatement,
-                $selectStatement
+                $selectStatement,
             );
 
         $pdo->method('lastInsertId')->willReturn('1');
@@ -327,8 +327,8 @@ final class ReportRepositoryTest extends TestCase
         $pdo->expects(self::once())
             ->method('prepare')
             ->with(self::callback(
-                static fn (string $sql): bool =>
-                    str_contains($sql, 'ORDER BY created_at DESC')
+                static fn(string $sql): bool
+                    => str_contains($sql, 'ORDER BY created_at DESC'),
             ))
             ->willReturn($statement);
 
@@ -373,8 +373,8 @@ final class ReportRepositoryTest extends TestCase
         $pdo->expects(self::once())
             ->method('prepare')
             ->with(self::callback(
-                static fn (string $sql): bool =>
-                    str_contains($sql, 'WHERE id = :id')
+                static fn(string $sql): bool
+                    => str_contains($sql, 'WHERE id = :id'),
             ))
             ->willReturn($statement);
 
@@ -413,8 +413,8 @@ final class ReportRepositoryTest extends TestCase
         $pdo->expects(self::once())
             ->method('prepare')
             ->with(self::callback(
-                static fn (string $sql): bool =>
-                    str_contains($sql, 'WHERE id = :id')
+                static fn(string $sql): bool
+                    => str_contains($sql, 'WHERE id = :id'),
             ))
             ->willReturn($statement);
 

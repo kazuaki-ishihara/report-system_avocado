@@ -22,9 +22,8 @@ final class ReportController
     public function __construct(
         private ReportServiceInterface $service,
         private JsonResponse $response,
-        private LoggerInterface $logger
-    ) {
-    }
+        private LoggerInterface $logger,
+    ) {}
 
     /**
      * レポート作成リクエストを処理する。
@@ -40,7 +39,7 @@ final class ReportController
                 $requestBody,
                 false,
                 512,
-                JSON_THROW_ON_ERROR
+                JSON_THROW_ON_ERROR,
             );
         } catch (JsonException) {
             // JSONとして解析できない場合は、リクエスト形式のエラーを返す。
@@ -73,7 +72,7 @@ final class ReportController
             $requestBody,
             true,
             512,
-            JSON_THROW_ON_ERROR
+            JSON_THROW_ON_ERROR,
         );
 
         // レポート作成処理はサービスに委譲する。
@@ -88,7 +87,7 @@ final class ReportController
                 'storage_unavailable',
                 '保存に失敗しました。時間をおいて再度お試しください。',
                 'レポートの保存に失敗しました。',
-                $exception
+                $exception,
             );
 
             return;
@@ -100,7 +99,7 @@ final class ReportController
                 'internal_error',
                 'システムエラーが発生しました。',
                 '予期しないエラーが発生しました。',
-                $exception
+                $exception,
             );
 
             return;
@@ -139,7 +138,7 @@ final class ReportController
                 'storage_unavailable',
                 '取得に失敗しました。時間をおいて再度お試しください。',
                 'レポート一覧の取得に失敗しました。',
-                $exception
+                $exception,
             );
 
             return;
@@ -149,7 +148,7 @@ final class ReportController
                 'internal_error',
                 'システムエラーが発生しました。',
                 '予期しないエラーが発生しました。',
-                $exception
+                $exception,
             );
 
             return;
@@ -175,7 +174,7 @@ final class ReportController
                 'storage_unavailable',
                 '取得に失敗しました。時間をおいて再度お試しください。',
                 'レポート詳細の取得に失敗しました。',
-                $exception
+                $exception,
             );
 
             return;
@@ -185,7 +184,7 @@ final class ReportController
                 'internal_error',
                 'システムエラーが発生しました。',
                 '予期しないエラーが発生しました。',
-                $exception
+                $exception,
             );
 
             return;
@@ -220,7 +219,7 @@ final class ReportController
         string $errorCode,
         string $errorMessage,
         string $logMessage,
-        Throwable $exception
+        Throwable $exception,
     ): void {
         $body = [
             'error' => [

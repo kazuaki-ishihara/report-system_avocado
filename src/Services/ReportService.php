@@ -11,9 +11,8 @@ final class ReportService implements ReportServiceInterface
 {
     public function __construct(
         private readonly ReportValidatorInterface $validator,
-        private readonly ReportRepositoryInterface $repository
-    ) {
-    }
+        private readonly ReportRepositoryInterface $repository,
+    ) {}
 
     /**
      * レポートを検証し、問題がなければ保存する。

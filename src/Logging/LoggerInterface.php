@@ -36,6 +36,6 @@ interface LoggerInterface
      */
     public function error(
         string $message,
-        ?Throwable $exception = null
+        ?Throwable $exception = null,
     ): bool;
 }

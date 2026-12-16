@@ -104,12 +104,12 @@ final class LoggerTest extends TestCase
                 if ($shouldOutput) {
                     self::assertStringContainsString(
                         $message,
-                        $contents
+                        $contents,
                     );
                 } else {
                     self::assertStringNotContainsString(
                         $message,
-                        $contents
+                        $contents,
                     );
                 }
             }
@@ -130,7 +130,7 @@ final class LoggerTest extends TestCase
             throw new RuntimeException('テスト例外');
         } catch (RuntimeException $exception) {
             self::assertTrue(
-                $logger->error('エラーが発生しました', $exception)
+                $logger->error('エラーが発生しました', $exception),
             );
         }
 
@@ -138,16 +138,16 @@ final class LoggerTest extends TestCase
 
         self::assertStringContainsString(
             RuntimeException::class,
-            $contents
+            $contents,
         );
         self::assertStringContainsString('テスト例外', $contents);
         self::assertStringContainsString(
             $exception->getFile(),
-            $contents
+            $contents,
         );
         self::assertStringContainsString(
             $exception->getTraceAsString(),
-            $contents
+            $contents,
         );
     }
 
@@ -173,7 +173,7 @@ final class LoggerTest extends TestCase
 
         self::assertLessThan(
             strpos($contents, '追加ログ'),
-            strpos($contents, '既存ログ')
+            strpos($contents, '既存ログ'),
         );
     }
 
@@ -205,7 +205,7 @@ final class LoggerTest extends TestCase
 
         new Logger(
             $this->tempDir . '/test.log',
-            'DEBUG'
+            'DEBUG',
         );
     }
 }

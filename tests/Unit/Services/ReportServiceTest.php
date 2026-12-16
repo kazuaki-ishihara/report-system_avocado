@@ -184,12 +184,10 @@ final class ReportServiceTest extends TestCase
         ];
 
         // Repositoryの一覧取得処理と呼び出し回数を確認するためのテスト用オブジェクト。
-        $repository = new class($reports) implements ReportRepositoryInterface {
+        $repository = new class ($reports) implements ReportRepositoryInterface {
             public int $callCount = 0;
 
-            public function __construct(private array $reports)
-            {
-            }
+            public function __construct(private array $reports) {}
 
             public function save(array $input): array
             {
@@ -232,13 +230,11 @@ final class ReportServiceTest extends TestCase
         $report = ['id' => 1, 'name' => 'テストユーザー'];
 
         // Repositoryに渡されたIDと呼び出し回数を確認するためのテスト用オブジェクト。
-        $repository = new class($report) implements ReportRepositoryInterface {
+        $repository = new class ($report) implements ReportRepositoryInterface {
             public int $callCount = 0;
             public ?int $requestedId = null;
 
-            public function __construct(private array $report)
-            {
-            }
+            public function __construct(private array $report) {}
 
             public function save(array $input): array
             {

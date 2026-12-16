@@ -41,7 +41,7 @@ final class JsonResponse
      */
     public function __construct(
         ?Closure $headerSender = null,
-        ?Closure $statusCodeSender = null
+        ?Closure $statusCodeSender = null,
     ) {
         $this->headerSender = $headerSender
             ?? static function (string $header): void {
@@ -68,7 +68,7 @@ final class JsonResponse
         // JSON変換を先に行い、変換に失敗した場合は例外を発生させる。
         $json = json_encode(
             $data,
-            JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+            JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR,
         );
 
         // HTTPステータスコードを設定する。

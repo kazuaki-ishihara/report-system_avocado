@@ -59,18 +59,18 @@ final class ReportControllerTest extends TestCase
             $service,
             $logger,
             $statusCode,
-            $headers
+            $headers,
         );
 
         $output = $this->executeController(
             $controller,
-            $requestBody
+            $requestBody,
         );
 
         self::assertSame(201, $statusCode);
         self::assertSame(
             ['report' => $savedReport],
-            json_decode($output, true)
+            json_decode($output, true),
         );
     }
 
@@ -113,12 +113,12 @@ final class ReportControllerTest extends TestCase
             $service,
             $logger,
             $statusCode,
-            $headers
+            $headers,
         );
 
         $output = $this->executeController(
             $controller,
-            $requestBody
+            $requestBody,
         );
 
         self::assertSame(422, $statusCode);
@@ -156,25 +156,25 @@ final class ReportControllerTest extends TestCase
             ->willReturnCallback(
                 static function (
                     string $message,
-                    ?Throwable $loggedException
+                    ?Throwable $loggedException,
                 ) use ($exception): bool {
                     self::assertNotSame('', $message);
                     self::assertSame($exception, $loggedException);
 
                     return true;
-                }
+                },
             );
 
         $controller = $this->createController(
             $service,
             $logger,
             $statusCode,
-            $headers
+            $headers,
         );
 
         $output = $this->executeController(
             $controller,
-            $requestBody
+            $requestBody,
         );
 
         self::assertSame(503, $statusCode);
@@ -187,7 +187,7 @@ final class ReportControllerTest extends TestCase
 
         self::assertStringNotContainsString(
             'データベース内部エラー',
-            $output
+            $output,
         );
     }
 
@@ -216,25 +216,25 @@ final class ReportControllerTest extends TestCase
             ->willReturnCallback(
                 static function (
                     string $message,
-                    ?Throwable $loggedException
+                    ?Throwable $loggedException,
                 ) use ($exception): bool {
                     self::assertNotSame('', $message);
                     self::assertSame($exception, $loggedException);
 
                     return true;
-                }
+                },
             );
 
         $controller = $this->createController(
             $service,
             $logger,
             $statusCode,
-            $headers
+            $headers,
         );
 
         $output = $this->executeController(
             $controller,
-            $requestBody
+            $requestBody,
         );
 
         self::assertSame(500, $statusCode);
@@ -247,7 +247,7 @@ final class ReportControllerTest extends TestCase
 
         self::assertStringNotContainsString(
             '内部処理エラー',
-            $output
+            $output,
         );
     }
 
@@ -275,12 +275,12 @@ final class ReportControllerTest extends TestCase
             $service,
             $logger,
             $statusCode,
-            $headers
+            $headers,
         );
 
         $output = $this->executeController(
             $controller,
-            $requestBody
+            $requestBody,
         );
 
         self::assertSame(400, $statusCode);
@@ -322,13 +322,13 @@ final class ReportControllerTest extends TestCase
             $service,
             $logger,
             $statusCode,
-            $headers
+            $headers,
         );
 
         foreach ($requestBodies as $requestBody) {
             $output = $this->executeController(
                 $controller,
-                $requestBody
+                $requestBody,
             );
 
             self::assertSame(400, $statusCode);
@@ -382,17 +382,17 @@ final class ReportControllerTest extends TestCase
             $service,
             $logger,
             $statusCode,
-            $headers
+            $headers,
         );
 
         $output = $this->captureOutput(
-            static fn () => $controller->index()
+            static fn() => $controller->index(),
         );
 
         self::assertSame(200, $statusCode);
         self::assertSame(
             ['reports' => $reports],
-            json_decode($output, true)
+            json_decode($output, true),
         );
     }
 
@@ -419,17 +419,17 @@ final class ReportControllerTest extends TestCase
             $service,
             $logger,
             $statusCode,
-            $headers
+            $headers,
         );
 
         $output = $this->captureOutput(
-            static fn () => $controller->index()
+            static fn() => $controller->index(),
         );
 
         self::assertSame(200, $statusCode);
         self::assertSame(
             ['reports' => []],
-            json_decode($output, true)
+            json_decode($output, true),
         );
     }
 
@@ -465,17 +465,17 @@ final class ReportControllerTest extends TestCase
             $service,
             $logger,
             $statusCode,
-            $headers
+            $headers,
         );
 
         $output = $this->captureOutput(
-            static fn () => $controller->show(1)
+            static fn() => $controller->show(1),
         );
 
         self::assertSame(200, $statusCode);
         self::assertSame(
             ['report' => $report],
-            json_decode($output, true)
+            json_decode($output, true),
         );
     }
 
@@ -502,11 +502,11 @@ final class ReportControllerTest extends TestCase
             $service,
             $logger,
             $statusCode,
-            $headers
+            $headers,
         );
 
         $output = $this->captureOutput(
-            static fn () => $controller->show(999)
+            static fn() => $controller->show(999),
         );
 
         self::assertSame(404, $statusCode);
@@ -546,12 +546,12 @@ final class ReportControllerTest extends TestCase
             $service,
             $logger,
             $statusCode,
-            $headers
+            $headers,
         );
 
         $output = $this->executeController(
             $controller,
-            $requestBody
+            $requestBody,
         );
 
         self::assertSame(500, $statusCode);
@@ -576,7 +576,7 @@ final class ReportControllerTest extends TestCase
         ReportServiceInterface $service,
         LoggerInterface $logger,
         ?int &$statusCode,
-        &$headers
+        &$headers,
     ): ReportController {
         $statusCode = null;
         $headers = [];
@@ -587,13 +587,13 @@ final class ReportControllerTest extends TestCase
             },
             static function (int $code) use (&$statusCode): void {
                 $statusCode = $code;
-            }
+            },
         );
 
         return new ReportController(
             $service,
             $response,
-            $logger
+            $logger,
         );
     }
 
@@ -618,7 +618,7 @@ final class ReportControllerTest extends TestCase
      */
     private function executeController(
         ReportController $controller,
-        string $requestBody
+        string $requestBody,
     ): string {
         ob_start();
 
