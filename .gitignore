@@ -4,3 +4,4 @@
 /public/config_loader.php
 /private/config.php
 /private/setup_config.php
+/private/database/
