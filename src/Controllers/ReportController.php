@@ -133,4 +133,102 @@ final class ReportController
             ],
         ], 422);
     }
+
+    /**
+     * レポート一覧を取得して返す。
+     */
+    public function index(): void
+    {
+        try {
+            $reports = $this->service->findAll();
+        } catch (PDOException $exception) {
+            $this->logger->error(
+                'レポート一覧の取得に失敗しました。',
+                $exception
+            );
+
+            $this->response->send([
+                'error' => [
+                    'code' => 'storage_unavailable',
+                    'message' => '取得に失敗しました。時間をおいて再度お試しください。',
+                ],
+            ], 503);
+
+            return;
+        } catch (Throwable $exception) {
+            $this->logger->error(
+                '予期しないエラーが発生しました。',
+                $exception
+            );
+
+            $this->response->send([
+                'error' => [
+                    'code' => 'internal_error',
+                    'message' => 'システムエラーが発生しました。',
+                ],
+            ], 500);
+
+            return;
+        }
+
+        $this->response->send([
+            'reports' => $reports,
+        ], 200);
+    }
+
+    /**
+     * 指定IDのレポート詳細を取得して返す。
+     *
+     * @param int $id レポートID
+     */
+    public function show(int $id): void
+    {
+        try {
+            $report = $this->service->findById($id);
+        } catch (PDOException $exception) {
+            $this->logger->error(
+                'レポート詳細の取得に失敗しました。',
+                $exception
+            );
+
+            $this->response->send([
+                'error' => [
+                    'code' => 'storage_unavailable',
+                    'message' => '取得に失敗しました。時間をおいて再度お試しください。',
+                ],
+            ], 503);
+
+            return;
+        } catch (Throwable $exception) {
+            $this->logger->error(
+                '予期しないエラーが発生しました。',
+                $exception
+            );
+
+            $this->response->send([
+                'error' => [
+                    'code' => 'internal_error',
+                    'message' => 'システムエラーが発生しました。',
+                ],
+            ], 500);
+
+            return;
+        }
+
+        // 対象のレポートが存在しない場合は404を返す。
+        if ($report === null) {
+            $this->response->send([
+                'error' => [
+                    'code' => 'not_found',
+                    'message' => '指定されたレポートは存在しません。',
+                ],
+            ], 404);
+
+            return;
+        }
+
+        $this->response->send([
+            'report' => $report,
+        ], 200);
+    }
 }
