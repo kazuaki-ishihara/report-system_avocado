@@ -209,7 +209,7 @@ final class ReportServiceTest extends TestCase
             }
         };
 
-        $validator = $this->createMock(ReportValidatorInterface::class);
+        $validator = $this->createStub(ReportValidatorInterface::class);
         $service = new ReportService($validator, $repository);
 
         $result = $service->findAll();
@@ -259,7 +259,7 @@ final class ReportServiceTest extends TestCase
             }
         };
 
-        $validator = $this->createMock(ReportValidatorInterface::class);
+        $validator = $this->createStub(ReportValidatorInterface::class);
         $service = new ReportService($validator, $repository);
 
         $result = $service->findById(1);
