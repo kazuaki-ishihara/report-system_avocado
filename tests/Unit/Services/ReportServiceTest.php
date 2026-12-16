@@ -250,7 +250,7 @@ final class ReportServiceTest extends TestCase
                 throw new LogicException('このテストでは使用しません。');
             }
 
-            public function findById(int $id): ?array
+            public function findById(int $id): array
             {
                 $this->callCount++;
                 $this->requestedId = $id;

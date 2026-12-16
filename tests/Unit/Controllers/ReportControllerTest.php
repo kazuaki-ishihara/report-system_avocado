@@ -569,12 +569,14 @@ final class ReportControllerTest extends TestCase
 
     /**
      * テスト対象のReportControllerを生成する。
+     *
+     * @param-out array<int, string> $headers
      */
     private function createController(
         ReportServiceInterface $service,
         LoggerInterface $logger,
         ?int &$statusCode,
-        ?array &$headers
+        &$headers
     ): ReportController {
         $statusCode = null;
         $headers = [];
