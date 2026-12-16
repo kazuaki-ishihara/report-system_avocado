@@ -190,3 +190,4 @@ TDDは次のサイクルで進める。
 - 実行方法がリポジトリ内に定められていない場合は推測せず、確認事項として人へ報告する。
 - 静的解析は PHPStan を使用する。設定は `phpstan.neon`、実行コマンドは `vendor/bin/phpstan analyse` とする。
 - フォーマット確認は PHP-CS-Fixer を使用する。設定は `.php-cs-fixer.dist.php`（`@PER-CS`）、確認コマンドは `vendor/bin/php-cs-fixer fix --dry-run --diff` とする。自動修正は `vendor/bin/php-cs-fixer fix` で行う。
+- テストフレームワークは PHPUnit 12.x（`composer.json` の `^12.5`）を使用する。PHPUnit 13.x は PHP 8.4.1 以上を要求するため、PHP 8.3 環境では使用しない。実行コマンドは `vendor/bin/phpunit` とする。
