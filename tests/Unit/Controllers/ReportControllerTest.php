@@ -343,6 +343,231 @@ final class ReportControllerTest extends TestCase
     }
 
     /**
+     * UT-CTRL-007
+     *
+     * レポート一覧取得成功時にHTTP 200を返し、
+     * 取得結果をreportsに格納すること。
+     */
+    public function testUT_CTRL_007_ReturnsReportList(): void
+    {
+        $reports = [
+            [
+                'id' => 2,
+                'name' => 'テストユーザー2',
+                'project_name' => 'テスト案件2',
+                'work_status' => 'テスト作業2',
+                'issues' => '',
+            ],
+            [
+                'id' => 1,
+                'name' => 'テストユーザー',
+                'project_name' => 'テスト案件',
+                'work_status' => 'テスト作業',
+                'issues' => '',
+            ],
+        ];
+
+        $service = $this->createMock(ReportServiceInterface::class);
+
+        $service->expects(self::once())
+            ->method('findAll')
+            ->willReturn($reports);
+
+        $logger = $this->createMock(LoggerInterface::class);
+
+        $logger->expects(self::never())
+            ->method('error');
+
+        $controller = $this->createController(
+            $service,
+            $logger,
+            $statusCode,
+            $headers
+        );
+
+        $output = $this->captureOutput(
+            static fn () => $controller->index()
+        );
+
+        self::assertSame(200, $statusCode);
+        self::assertSame(
+            ['reports' => $reports],
+            json_decode($output, true)
+        );
+    }
+
+    /**
+     * UT-CTRL-008
+     *
+     * レポート一覧が0件の場合にHTTP 200を返し、
+     * reportsに空配列を格納すること。
+     */
+    public function testUT_CTRL_008_ReturnsEmptyReportList(): void
+    {
+        $service = $this->createMock(ReportServiceInterface::class);
+
+        $service->expects(self::once())
+            ->method('findAll')
+            ->willReturn([]);
+
+        $logger = $this->createMock(LoggerInterface::class);
+
+        $logger->expects(self::never())
+            ->method('error');
+
+        $controller = $this->createController(
+            $service,
+            $logger,
+            $statusCode,
+            $headers
+        );
+
+        $output = $this->captureOutput(
+            static fn () => $controller->index()
+        );
+
+        self::assertSame(200, $statusCode);
+        self::assertSame(
+            ['reports' => []],
+            json_decode($output, true)
+        );
+    }
+
+    /**
+     * UT-CTRL-009
+     *
+     * レポート詳細取得成功時にHTTP 200を返し、
+     * 取得結果をreportに格納すること。
+     */
+    public function testUT_CTRL_009_ReturnsReportDetail(): void
+    {
+        $report = [
+            'id' => 1,
+            'name' => 'テストユーザー',
+            'project_name' => 'テスト案件',
+            'work_status' => 'テスト作業',
+            'issues' => '',
+        ];
+
+        $service = $this->createMock(ReportServiceInterface::class);
+
+        $service->expects(self::once())
+            ->method('findById')
+            ->with(1)
+            ->willReturn($report);
+
+        $logger = $this->createMock(LoggerInterface::class);
+
+        $logger->expects(self::never())
+            ->method('error');
+
+        $controller = $this->createController(
+            $service,
+            $logger,
+            $statusCode,
+            $headers
+        );
+
+        $output = $this->captureOutput(
+            static fn () => $controller->show(1)
+        );
+
+        self::assertSame(200, $statusCode);
+        self::assertSame(
+            ['report' => $report],
+            json_decode($output, true)
+        );
+    }
+
+    /**
+     * UT-CTRL-010
+     *
+     * 詳細取得対象が存在しない場合にHTTP 404を返すこと。
+     */
+    public function testUT_CTRL_010_ReturnsNotFoundForMissingReport(): void
+    {
+        $service = $this->createMock(ReportServiceInterface::class);
+
+        $service->expects(self::once())
+            ->method('findById')
+            ->with(999)
+            ->willReturn(null);
+
+        $logger = $this->createMock(LoggerInterface::class);
+
+        $logger->expects(self::never())
+            ->method('error');
+
+        $controller = $this->createController(
+            $service,
+            $logger,
+            $statusCode,
+            $headers
+        );
+
+        $output = $this->captureOutput(
+            static fn () => $controller->show(999)
+        );
+
+        self::assertSame(404, $statusCode);
+        self::assertSame([
+            'error' => [
+                'code' => 'not_found',
+                'message' => '指定されたレポートは存在しません。',
+            ],
+        ], json_decode($output, true));
+    }
+
+    /**
+     * UT-CTRL-011
+     *
+     * 予期しない例外発生時にログ出力が失敗した場合、
+     * HTTP 500の内部エラー情報を維持し、
+     * トップレベルにlog_write_failedの警告を追加すること。
+     * 追加のログ出力は行わないこと。
+     */
+    public function testUT_CTRL_011_AddsWarningWhenLogWriteFails(): void
+    {
+        $requestBody = '{"name":"テストユーザー"}';
+
+        $service = $this->createMock(ReportServiceInterface::class);
+
+        $service->expects(self::once())
+            ->method('create')
+            ->willThrowException(new RuntimeException('内部処理エラー'));
+
+        $logger = $this->createMock(LoggerInterface::class);
+
+        $logger->expects(self::once())
+            ->method('error')
+            ->willReturn(false);
+
+        $controller = $this->createController(
+            $service,
+            $logger,
+            $statusCode,
+            $headers
+        );
+
+        $output = $this->executeController(
+            $controller,
+            $requestBody
+        );
+
+        self::assertSame(500, $statusCode);
+        self::assertSame([
+            'error' => [
+                'code' => 'internal_error',
+                'message' => 'システムエラーが発生しました。',
+            ],
+            'warning' => [
+                'code' => 'log_write_failed',
+                'message' => 'WARNING：システムログを正常に記録できませんでした。管理者にお問い合わせください。',
+            ],
+        ], json_decode($output, true));
+    }
+
+    /**
      * テスト対象のReportControllerを生成する。
      */
     private function createController(
@@ -368,6 +593,22 @@ final class ReportControllerTest extends TestCase
             $response,
             $logger
         );
+    }
+
+    /**
+     * 任意のControllerの処理を実行し、JSON出力を取得する。
+     */
+    private function captureOutput(callable $action): string
+    {
+        ob_start();
+
+        try {
+            $action();
+
+            return (string) ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
     }
 
     /**
