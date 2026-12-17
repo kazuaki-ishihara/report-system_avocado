@@ -211,6 +211,9 @@ final class ReportRepository implements ReportRepositoryInterface
                     throw $exception;
                 }
 
+                // 失敗した文をリセットし、再試行できる状態にする。
+                $statement->closeCursor();
+
                 // 規定の時間だけ待機する。
                 ($this->wait)(
                     self::RETRY_WAIT_MILLISECONDS[$attempt]
