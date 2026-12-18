@@ -202,6 +202,14 @@
 | 出力 | JSON の応答（Content-Type は application/json、文字コードは UTF-8） |
 | 備考 | 応答には利用者の入力を含むが、JSON としてそのまま返す。HTML としての解釈は、フロントエンド（F-15、F-16）で防ぐ。 |
 
+#### メソッド
+
+メソッド名と引数・戻り値は仮案である（テストコード `tests/Unit/JsonResponseTest.php` と一致させる）。出力（`echo` やヘッダの送信）は行わない。送信は F-01 が行う。
+
+| メソッド | 引数 | 戻り値 | 対応する処理 | 仕様 |
+|---|---|---|---|---|
+| `render` | `int $status`（ステータスコード）、`array $body`（応答の配列） | `array`（キー: `status` の `int`、`headers` の `array`、`body` の `string`） | UT-012 | 静的メソッド。`status` は引数のステータスコードを返す。`headers` は `Content-Type` を `application/json; charset=UTF-8` とする。`body` は `$body` を JSON にした文字列とし、日本語はエスケープせずに含める（`JSON_UNESCAPED_UNICODE`）。JSON にできない場合は例外とする（`JSON_THROW_ON_ERROR`）。 |
+
 ### 3.11 F-11 `public/index.html`（SC-01 登録画面）
 
 | 項目 | 内容 |
@@ -287,3 +295,4 @@ F-15, F-16 → F-14 → (HTTP で F-01 を呼ぶ)
 | 2 | 2026-12-18 | 2.1 名前空間を追加（T-04 の解決：App\ は src/、Tests\ は tests/） | kazuaki-ishihara |
 | 3 | 2026-12-18 | 3.3 F-05 にメソッド名（parsePage、totalPages、resolvePage、仮案）と仕様の節を追加 | kazuaki-ishihara |
 | 4 | 2026-12-18 | 3.8 F-07 にメソッド名（__construct、now、toDisplay、仮案）と仕様の節を追加 | kazuaki-ishihara |
+| 5 | 2026-12-18 | 3.10 F-09 にメソッド名（render、仮案）と仕様の節を追加 | kazuaki-ishihara |
