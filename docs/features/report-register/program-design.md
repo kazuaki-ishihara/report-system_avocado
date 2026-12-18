@@ -71,6 +71,18 @@
 
 ### 3.3 F-05 `src/Report/ReportService.php`（処理の実行）
 
+#### メソッド
+
+メソッド名と引数・戻り値は仮案である（テストコード `tests/Unit/ReportServiceTest.php` と一致させる）。3つとも static とする。
+
+| メソッド | 引数 | 戻り値 | 対応する処理 | 仕様 |
+|---|---|---|---|---|
+| `parsePage` | `?string $raw`（ページ番号、省略時は null） | `int` | P-02 手順 1（K-08） | 整数として解釈する。省略、数値でない、1未満は 1 を返す。 |
+| `totalPages` | `int $totalCount`（総件数） | `int` | P-02 手順 3 | 総件数が 0 なら 0、それ以外は「総件数÷20」の切り上げを返す（1ページの件数は 20）。 |
+| `resolvePage` | `int $requestedPage`（要求ページ）、`int $totalPages`（総ページ数） | `int` | P-02 手順 4（K-08） | 総ページ数が 0 なら 1 を返す。要求ページが総ページ数を超える場合は総ページ数を返す。それ以外は要求ページを返す。 |
+
+- 登録（P-01）と一覧（P-02）の入口となるメソッドは、対応するテストを作る時点で名前を決めて本節に追記する。
+
 #### 登録（P-01）
 
 | 項目 | 内容 |
@@ -263,3 +275,4 @@ F-15, F-16 → F-14 → (HTTP で F-01 を呼ぶ)
 |---|---|---|---|
 | 1 | 2026-12-17 | 初版作成 | kazuaki-ishihara |
 | 2 | 2026-12-18 | 2.1 名前空間を追加（T-04 の解決：App\ は src/、Tests\ は tests/） | kazuaki-ishihara |
+| 3 | 2026-12-18 | 3.3 F-05 にメソッド名（parsePage、totalPages、resolvePage、仮案）と仕様の節を追加 | kazuaki-ishihara |
