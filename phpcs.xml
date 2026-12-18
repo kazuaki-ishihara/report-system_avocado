@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- PHP_CodeSniffer の設定（docs/test-environment.md 4.） -->
+<ruleset name="report-system_avocado">
+    <description>PSR-12 に従う。</description>
+
+    <file>src</file>
+    <file>tests</file>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <rule ref="PSR12"/>
+
+    <!-- テスト名は設計 ID を含む（tests.md）ため、メソッド名の camelCase 規則を tests に適用しない -->
+    <rule ref="PSR1.Methods.CamelCapsMethodName.NotCamelCaps">
+        <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+
+    <!-- テスト名と DataProvider の説明が長くなるため、tests に行長の規則を適用しない -->
+    <rule ref="Generic.Files.LineLength">
+        <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+</ruleset>
