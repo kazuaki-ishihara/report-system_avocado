@@ -174,6 +174,16 @@
 | 出力（表示） | 「YYYY年MM月DD日 HH:mm」（K-05、詳細設計 3.1）。F-02 が API の応答に含める。 |
 | 備考 | 時刻の基準は日本時間（Asia/Tokyo）。保存された文字列を表示用に変換する処理も本ファイルに置く。 |
 
+#### メソッド
+
+メソッド名と引数・戻り値は仮案である（テストコード `tests/Unit/JstClockTest.php` と一致させる）。
+
+| メソッド | 引数 | 戻り値 | 対応する処理 | 仕様 |
+|---|---|---|---|---|
+| `__construct` | `?callable $now`（引数なし、`DateTimeImmutable` を返す関数） | なし | P-01 手順 3、UT-011 | 省略時は、現在時刻を返す関数を使う。テストでは時刻を固定するために指定する。 |
+| `now` | なし | `string` | P-01 手順 3、UT-011 | `$now` の時刻を日本時間（Asia/Tokyo）に変換し、「YYYY-MM-DD HH:MM:SS」の文字列で返す。 |
+| `toDisplay` | `string $saved`（保存形式の文字列） | `string` | 3.1 登録日時の表示、UT-010 | 「YYYY-MM-DD HH:MM:SS」の文字列を「YYYY年MM月DD日 HH:mm」に変換して返す。 |
+
 ### 3.9 F-03 `src/Report/ReportInput.php`（入力値）
 
 | 項目 | 内容 |
@@ -276,3 +286,4 @@ F-15, F-16 → F-14 → (HTTP で F-01 を呼ぶ)
 | 1 | 2026-12-17 | 初版作成 | kazuaki-ishihara |
 | 2 | 2026-12-18 | 2.1 名前空間を追加（T-04 の解決：App\ は src/、Tests\ は tests/） | kazuaki-ishihara |
 | 3 | 2026-12-18 | 3.3 F-05 にメソッド名（parsePage、totalPages、resolvePage、仮案）と仕様の節を追加 | kazuaki-ishihara |
+| 4 | 2026-12-18 | 3.8 F-07 にメソッド名（__construct、now、toDisplay、仮案）と仕様の節を追加 | kazuaki-ishihara |
