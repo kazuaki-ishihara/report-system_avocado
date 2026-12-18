@@ -1,0 +1,6 @@
+# PHPStan の設定（docs/test-environment.md 4.）
+parameters:
+    level: 5
+    paths:
+        - src
+        - tests
