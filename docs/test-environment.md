@@ -1,0 +1,62 @@
+# テスト環境
+
+本書は、リポジトリ全体で共通のテスト環境を定める。
+人がローカル PC でテストを実行する手順は `docs/test-procedure.md` に定める。
+機能ごとのテスト項目は `docs/features/<機能>/test-design.md` に従う。
+
+## 1. 対象と前提
+
+| 項目 | 内容 |
+|---|---|
+| 本番環境 | PHP 8.3 と PDO SQLite（CLAUDE.md 4. 技術構成） |
+| 実行環境（推奨） | PHP 8.3 以上（PDO SQLite を含む） |
+| Composer | 2.x |
+| テストフレームワーク | PHPUnit 11.5 系（`composer.json` の `require-dev`） |
+
+現時点の確認状況：
+- 検証済み：PHP 8.5.4（CLI）、Composer 2.9.5、PHPUnit 11.5.58 の環境で単体テストを実行した。
+- 標準手順：テストは、人がローカル PC で実行する（未確定事項 T-03 回答済み）。
+- 未検証：ローカル PC の PHP 8.3 での `composer test`、`composer analyse`、`composer format:check` の実行結果は未記録。
+
+## 2. テストの種類と配置
+
+テストの種類は `docs/features/<機能>/test-design.md` の指定に従う。
+
+| 種類 | 置き場所 | 実行方法 | 状態 |
+|---|---|---|---|
+| 単体テスト | `tests/Unit/` | `composer test`（`composer.json` の `scripts.test`） | 定義済み |
+| 結合テスト | `tests/Integration/`（予定） | 未定（未確定事項 T-02） | 未定義 |
+| 機能テスト | test-design の FT-xxx に従い、人が手動で実施 | 手動 | 手順は test-design による |
+
+- 単体テストは、データベースに接続しない。
+- 結合テストは、SQLite（PDO）を使う想定である。PHP の `pdo_sqlite` 拡張が必要になる。
+
+## 3. 依存ライブラリの管理
+
+- 依存ライブラリは `composer.json` に定め、`composer install` で `vendor/` に取得する。
+- `vendor/` は Git の管理対象外とする（`.gitignore`）。
+- `composer.lock` はリポジトリに含める（未確定事項 T-05 回答済み）。
+- オートロードは PSR-4 で設定する。名前空間は `App\`（`src/`）と `Tests\`（`tests/`）とし、詳細は `docs/features/report-register/program-design.md` 2.1 に定める（未確定事項 T-04 回答済み）。
+
+## 4. 静的解析・フォーマット確認
+
+- 静的解析は PHPStan（level 5、設定は `phpstan.neon`）を使う。実行コマンドは `composer analyse`。
+- フォーマット確認は PHP_CodeSniffer（PSR-12、設定は `phpcs.xml`）を使う。実行コマンドは `composer format:check`、自動修正は `composer format:fix`（`phpcbf`）。
+- テストコード（`tests/`）には、テスト名（設計 ID を含む）と長い DataProvider の説明のため、メソッド名の camelCase 規則と行長の規則を適用しない。
+- 完了前の確認として、製品コードのコミット前に `composer analyse` と `composer format:check` の両方を通す。
+- 手順は `docs/test-procedure.md` に定める。
+
+## 5. 未確定事項
+
+| 番号 | 内容 | 確認先 |
+|---|---|---|
+| T-01 | 【回答済み】静的解析とフォーマット確認のコマンドを定める。回答：PHPStan（level 5）と PHP_CodeSniffer（PSR-12）を使い、製品コードのコミット前に必ず通す。反映先：本書 4.、`composer.json` の scripts（`analyse`、`format:check`、`format:fix`）、`phpstan.neon`、`phpcs.xml` | 依頼者 |
+| T-03 | 【回答済み】PHP 8.3 での実行確認を、実施者の標準手順とするか。回答：テストは人がローカル PC で実行することを標準手順とする。反映先：本書 1.（実行環境と確認状況） | 依頼者 |
+| T-04 | 【回答済み】オートロード（`autoload` / `autoload-dev`）の設定。`src/` と `tests/` の名前空間。回答：名前空間は設計書に明記して定める。製品コードは `App\`（`src/`）、テストコードは `Tests\`（`tests/`）とする。反映先：`docs/features/report-register/program-design.md` 2.1、本書 3.（composer.json への設定は製品コードの工程で行う） | 依頼者 |
+| T-05 | 【回答済み】`composer.lock` をリポジトリに含めるか（仮案：含める）。回答：含める。反映先：本書 3. | 依頼者 |
+
+## 変更履歴
+
+| 版 | 日付 | 変更内容 | 承認者 |
+|---|---|---|---|
+| 1 | 2026-12-18 | 初版作成（テスト手順を `docs/test-procedure.md` に分離） | kazuaki-ishihara |
