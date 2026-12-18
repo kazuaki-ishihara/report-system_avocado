@@ -1,0 +1,15 @@
+{
+    "name": "report-system/avocado",
+    "description": "レポート管理システム（AIを活用した矛盾検出と継続的な整合性維持）",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
