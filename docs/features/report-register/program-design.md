@@ -38,6 +38,13 @@
 | F-15 | `public/js/register.js` | フロントエンド | SC-01 の入力、誤りの表示、登録の操作。 |
 | F-16 | `public/js/list.js` | フロントエンド | SC-02 の一覧の表示、ページ移動、0件・読み込み失敗の表示。 |
 
+### 2.1 名前空間
+
+- 製品コード（`src/`）は `App\` を基点とし、ディレクトリ構成と対応させる（例：`src/Report/ReportService.php` → `App\Report\ReportService`）。
+- テストコード（`tests/`）は `Tests\` を基点とし、ディレクトリ構成と対応させる（例：`tests/Unit/ReportValidatorTest.php` → `Tests\Unit\ReportValidatorTest`）。
+- `composer.json` の `autoload`（`App\` → `src/`）と `autoload-dev`（`Tests\` → `tests/`）で、PSR-4 の方式により読み込みを設定する（`docs/test-environment.md` 3.）。
+- 名前空間の名前は、この節で定める。
+
 ## 3. 各ファイルの仕様
 
 ### 3.1 F-01 `public/api/index.php`（API の入口）
@@ -255,3 +262,4 @@ F-15, F-16 → F-14 → (HTTP で F-01 を呼ぶ)
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-17 | 初版作成 | kazuaki-ishihara |
+| 2 | 2026-12-18 | 2.1 名前空間を追加（T-04 の解決：App\ は src/、Tests\ は tests/） | kazuaki-ishihara |
