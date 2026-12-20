@@ -46,7 +46,7 @@ report-system_avocado/
 
 | ファイル・フォルダ | 区分 | 存在理由 | 主な内容 | Git 管理 |
 |---|---|---|---|---|
-| `composer.json` | 設定 | PHP のライブラリ（依存関係）と、テストや検査のコマンド名を定義するため。Composer が読み込む中心の設定ファイル。 | `require-dev` に PHPUnit、PHPStan、PHP_CodeSniffer。`scripts` に `composer test`、`composer analyse`、`composer format:check`、`composer format:fix`。 | 含める |
+| `composer.json` | 設定 | PHP のライブラリ（依存関係）と、テストや検査のコマンド名を定義するため。Composer が読み込む中心の設定ファイル。 | `require-dev` に PHPUnit、PHPStan、PHP_CodeSniffer。`scripts` に `composer test:unit`、`composer test:integration`、`composer test:all`、`composer analyse`、`composer format:check`、`composer format:fix`。 | 含める |
 | `composer.lock` | 設定 | 取得するライブラリの版を固定し、どの環境でも同じ版を使うため。 | 導入済みライブラリの正確な版と取得元。PHP 8.5.4 で生成した（PHP 8.3 での確認は未実施）。 | 含める（T-05 で回答済み） |
 | `vendor/` | 生成物 | `composer install` で取得したライブラリの置き場所。実行ファイル（`vendor/bin/phpunit` など）もここにある。 | 外部ライブラリの本体。人が編集しない。 | 含めない（`.gitignore`） |
 | `.gitignore` | 設定 | `vendor/` を Git に含めないため。 | `/vendor/` の1行。 | 含める |
@@ -83,7 +83,9 @@ report-system_avocado/
 | コマンド | 対応する設定 | 役割 |
 |---|---|---|
 | `composer install` | `composer.json`、`composer.lock` | ライブラリを `vendor/` に取得する。 |
-| `composer test` | `composer.json`（`phpunit tests/Unit`） | 単体テストを実行する。 |
+| `composer test:unit` | `composer.json`（`phpunit tests/Unit`） | 単体テストを実行する。 |
+| `composer test:integration` | `composer.json`（`phpunit tests/Integration`） | 結合テストを実行する。 |
+| `composer test:all` | `composer.json`（`phpunit tests/Unit tests/Integration`） | 単体テストと結合テストを続けて実行する。 |
 | `composer analyse` | `phpstan.neon` | 静的解析（PHPStan）を実行する。 |
 | `composer format:check` | `phpcs.xml` | フォーマット確認（PHPCS）を実行する。 |
 | `composer format:fix` | `phpcs.xml` | フォーマットを自動修正する（PHPCBF）。修正後は `format:check` で確認する。 |
@@ -92,13 +94,14 @@ report-system_avocado/
 
 ## 5. 未確定事項・注意点
 
-- PHP 8.3 での `composer install`、`composer test`、`composer analyse`、`composer format:check` の結果は未記録である。現在のローカル確認は PHP 8.5.4 で行っている。
+- PHP 8.3 での `composer install`、`composer test:unit`、`composer test:integration`、`composer test:all`、`composer analyse`、`composer format:check` の結果は未記録である。現在のローカル確認は PHP 8.5.4 で行っている。
 - `composer.lock` は PHP 8.5.4 で生成しているため、PHP 8.3 で再度確認する必要がある。
 - ルールの PER Coding Style 3.1 と、`phpcs.xml` の PSR-12 の関係は未解決である。
-- テスト実行の対象は、`tests/Unit/` と、将来作る `tests/Integration/` である。統合テストの実行方法は T-02（`docs/test-procedure.md` 6.）で未確定である。
+- テスト実行の対象は、`tests/Unit/` と、将来作る `tests/Integration/` である。結合テストの実行方法は T-02 の回答により `composer test:integration`（`docs/test-procedure.md` 6.）と定めた。テストコードは未作成である。
 
 ## 6. 変更履歴
 
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-18 | 初版作成（プロジェクト構成の説明） | kazuaki-ishihara |
+| 2 | 2026-12-20 | テストのコマンドを `test:unit`、`test:integration`、`test:all` に変更（旧 `composer test` は残さない）。T-02 の回答を反映 | kazuaki-ishihara |
