@@ -16,7 +16,7 @@
 現時点の確認状況：
 - 検証済み：PHP 8.5.4（CLI）、Composer 2.9.5、PHPUnit 11.5.58 の環境で単体テストを実行した。
 - 標準手順：テストは、人がローカル PC で実行する（未確定事項 T-03 回答済み）。
-- 未検証：ローカル PC の PHP 8.3 での `composer test`、`composer analyse`、`composer format:check` の実行結果は未記録。
+- 未検証：ローカル PC の PHP 8.3 での `composer test:unit`、`composer test:integration`、`composer test:all`、`composer analyse`、`composer format:check` の実行結果は未記録。
 
 ## 2. テストの種類と配置
 
@@ -24,12 +24,15 @@
 
 | 種類 | 置き場所 | 実行方法 | 状態 |
 |---|---|---|---|
-| 単体テスト | `tests/Unit/` | `composer test`（`composer.json` の `scripts.test`） | 定義済み |
-| 結合テスト | `tests/Integration/`（予定） | 未定（未確定事項 T-02） | 未定義 |
+| 単体テスト | `tests/Unit/` | `composer test:unit`（`composer.json` の `scripts.test:unit`） | 定義済み |
+| 結合テスト | `tests/Integration/`（予定） | `composer test:integration`（`composer.json` の `scripts.test:integration`） | 定義済み（テストコードは未作成） |
+| 単体と結合の両方 | `tests/Unit/`、`tests/Integration/` | `composer test:all`（`composer.json` の `scripts.test:all`） | 定義済み |
 | 機能テスト | test-design の FT-xxx に従い、人が手動で実施 | 手動 | 手順は test-design による |
 
 - 単体テストは、データベースに接続しない。
 - 結合テストは、SQLite（PDO）を使う想定である。PHP の `pdo_sqlite` 拡張が必要になる。
+- 旧コマンド名 `composer test` は残さない（`scripts.test` は定義しない）。
+- `composer test:all` は、`tests/Unit/` と `tests/Integration/` を続けて実行する。
 
 ## 3. 依存ライブラリの管理
 
@@ -60,3 +63,4 @@
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-18 | 初版作成（テスト手順を `docs/test-procedure.md` に分離） | kazuaki-ishihara |
+| 2 | 2026-12-20 | 単体・結合・両方の実行コマンドを `test:unit`、`test:integration`、`test:all` に分割（旧 `composer test` は残さない）。§2 に実行方法を反映 | kazuaki-ishihara |
