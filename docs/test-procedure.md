@@ -25,7 +25,7 @@
 
 1. リポジトリのルートで次を実行する。
    ```
-   composer test
+   composer test:unit
    ```
 2. 出力の最後の行を確認し、結果を記録する（第5節）。
 
@@ -70,12 +70,21 @@
 | 実施者 | （GitHub ユーザ名） |
 | ブランチ、コミット | feature/report-register、コミットID |
 | PHP の版 | `php -v` の結果 |
-| 実行コマンド | `composer test`、`composer analyse`、`composer format:check` |
+| 実行コマンド | `composer test:unit`、`composer test:integration`、`composer test:all`（実施した種類に応じて一つ）、`composer analyse`、`composer format:check` |
 | 結果 | OK / 失敗（テスト名と理由、または違反の内容） |
 
 ## 6. 結合テストの実施
 
-- 実行方法は未定（未確定事項 T-02）。定まるまで実施しない。
+1. リポジトリのルートで、結合テストだけを実行する。
+   ```
+   composer test:integration
+   ```
+   両方（単体と結合）をまとめて実行する場合は次を使う。
+   ```
+   composer test:all
+   ```
+2. 結果を記録する（第5節）。
+- `tests/Integration/` のテストコードが未作成の段階では、`Test file "tests/Integration" not found` で終了する（想定どおり）。
 
 ## 7. 機能テストの実施
 
@@ -99,7 +108,7 @@
 
 | 番号 | 内容 | 確認先 |
 |---|---|---|
-| T-02 | 結合テストの実行方法（`composer` のスクリプトに追加するか、別の方法にするか） | 依頼者 |
+| T-02 | 【回答済み】結合テストの実行方法（`composer` のスクリプトに追加するか、別の方法にするか）。回答：`composer.json` の scripts に `test:unit`、`test:integration`、`test:all` を定め、単体・結合・両方を実行できるようにする。旧名 `test` は残さない。反映先：本書 2.、6.、`docs/test-environment.md` 2.、`composer.json` の scripts | 依頼者 |
 
 ## 変更履歴
 
@@ -107,3 +116,4 @@
 |---|---|---|---|
 | 1 | 2026-12-18 | 初版作成（`docs/test-environment.md` から分離） | kazuaki-ishihara |
 | 2 | 2026-12-20 | §7 機能テストを手動確認からコード（Playwright）で実行する方式に改訂 | kazuaki-ishihara |
+| 3 | 2026-12-20 | §2 の単体テストのコマンドを `composer test:unit` に変更。§6 に結合テストの実行方法（`test:integration`、`test:all`）を定め、§9 の T-02 を回答済みにする。旧名 `test` は残さない | kazuaki-ishihara |
