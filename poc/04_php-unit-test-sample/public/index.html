@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- HTML5 の文書であることを宣言する -->
+<html lang="ja">
+<head>
+  <!-- 文字コードを UTF-8 にする（日本語を正しく表示するため） -->
+  <meta charset="UTF-8">
+  <title>レポート登録（学習用サンプル）</title>
+  <!-- 見た目の定義（CSS）。画面の配置と色を決める -->
+  <style>
+    body { font-family: sans-serif; margin: 2rem; max-width: 960px; }
+    /* 各入力項目を1行ずつ縦に並べる */
+    form label { display: block; margin-top: 0.8rem; }
+    /* 入力欄の幅を親いっぱいにする（padding を含めて幅を計算する） */
+    input, textarea { width: 100%; box-sizing: border-box; padding: 0.4rem; }
+    textarea { min-height: 5rem; }
+    button { margin-top: 1rem; padding: 0.4rem 1rem; }
+    /* 誤りメッセージは赤、成功メッセージ（.ok）は緑 */
+    #messages { margin-top: 1rem; color: #b00020; }
+    #messages.ok { color: #1b5e20; }
+    table { border-collapse: collapse; width: 100%; margin-top: 2rem; }
+    th, td { border: 1px solid #ccc; padding: 0.4rem; vertical-align: top; text-align: left; }
+    th { background: #f0f0f0; }
+    /* 前へ・ページ情報・次への並びを横一列にする */
+    .pager { margin-top: 1rem; display: flex; gap: 1rem; align-items: center; }
+  </style>
+</head>
+<body>
+  <h1>レポート登録</h1>
+
+  <!-- 登録フォーム。送信の処理は app.js で行う（id で結び付ける） -->
+  <!-- 注意: maxlength はブラウザ上の目安にすぎない。文字数の正式な検査は PHP 側で行う -->
+  <form id="report-form">
+    <!-- name 属性の値が、送信される JSON のキーになる -->
+    <label>氏名（100文字以内・1行）
+      <input name="name" maxlength="400">
+    </label>
+    <label>案件名（100文字以内・1行）
+      <input name="project" maxlength="400">
+    </label>
+    <label>現場作業状況（500文字以内）
+      <textarea name="site_status"></textarea>
+    </label>
+    <label>問題や困りごと（500文字以内）
+      <textarea name="problem"></textarea>
+    </label>
+    <!-- type="submit" でフォームの送信イベントが起きる -->
+    <button type="submit">登録する</button>
+  </form>
+
+  <!-- 登録の結果（成功・誤り）を表示する場所。role="alert" は読み上げ支援のための指定 -->
+  <div id="messages" role="alert"></div>
+
+  <h2>一覧</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>登録日時</th><th>氏名</th><th>案件名</th><th>現場作業状況</th><th>問題や困りごと</th>
+      </tr>
+    </thead>
+    <!-- 一覧の行は app.js が作って、この tbody の中に入れる -->
+    <tbody id="rows"></tbody>
+  </table>
+
+  <!-- ページ送りのボタンと現在のページ情報 -->
+  <div class="pager">
+    <button id="prev" type="button">前へ</button>
+    <span id="page-info"></span>
+    <button id="next" type="button">次へ</button>
+  </div>
+
+  <!-- 画面の処理（通信と表示）を行う JavaScript を読み込む。body の末尾に置くと、HTML の部品が揃ってから動く -->
+  <script src="app.js"></script>
+</body>
+</html>
