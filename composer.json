@@ -12,7 +12,9 @@
         "squizlabs/php_codesniffer": "^3.10"
     },
     "scripts": {
-        "test": "phpunit tests/Unit",
+        "test:unit": "phpunit tests/Unit",
+        "test:integration": "phpunit tests/Integration",
+        "test:all": "phpunit tests/Unit tests/Integration",
         "analyse": "phpstan analyse --no-progress",
         "format:check": "phpcs",
         "format:fix": "phpcbf"
