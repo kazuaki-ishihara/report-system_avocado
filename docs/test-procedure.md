@@ -77,9 +77,12 @@
 
 - 実行方法は未定（未確定事項 T-02）。定まるまで実施しない。
 
-## 7. 機能テスト（手動）の実施
+## 7. 機能テストの実施
 
-- 機能テストは自動化しない。手順は `docs/features/<機能>/test-design.md` の FT-xxx に従い、ブラウザで操作して確認する。
+- 機能テストは Playwright のコードで書く。テストコードは `poc/02_playwright-ft-sample/` の構成（`tests/Feature/`）に倣う。
+- 実行は人が手元で行う。CI では実行しない。
+- 実行コマンドは `npm run test:feature` とする（テストの配置場所は機能ごとに `docs/features/<機能>/test-design.md` の FT-xxx に対応させる）。
+- 手順の詳細は、FT-xxx ごとのテストコードのコメントと `test-design.md` に従う。
 - 実施した FT-xxx ごとに、合否と日時を記録する。
 
 ## 8. よくある問題
@@ -103,3 +106,4 @@
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-18 | 初版作成（`docs/test-environment.md` から分離） | kazuaki-ishihara |
+| 2 | 2026-12-20 | §7 機能テストを手動確認からコード（Playwright）で実行する方式に改訂 | kazuaki-ishihara |
