@@ -69,6 +69,29 @@
 - 日時の表示用の文字列は、F-07 で作り、応答に含める（詳細設計 3.1）。
 - 例外の内容は利用者に見せない。利用者には、詳細設計 K-10 のメッセージを返す。
 
+#### メソッド
+
+- `__construct(ReportService $service, ReportRepository $repository, JstClock $clock)`（仮案）
+  - 登録は F-05 の `register` に任せる。
+  - 一覧は、ページ計算に F-05 の静的メソッドを使い、データは F-06 から直接取る。
+- `post(array $body): array`（仮案）
+  1. F-03 の `ReportInput::fromArray($body)` で入力値を作る。
+  2. F-05 の `register` を呼ぶ。
+  3. 入力誤りがあれば、422 `{"errors": ...}` を返す。保存はしない。
+  4. 成功すれば、201 `{"id": n}` を返す。
+  5. 例外が出たら、内容を記録し、500 `{"message": 登録できませんでした。時間をおいて再度お試しください。}` を返す（K-10）。
+  - 応答は F-09 の `JsonResponse::render` で組み立てる。
+- `list(?string $page): array`（仮案）
+  1. F-05 の `parsePage` でページ番号を決める。
+  2. F-06 の `countAll` で件数を取り、F-05 の `totalPages` と `resolvePage` で総ページ数と表示ページを決める。
+  3. F-06 の `findPage($page, ReportService::PER_PAGE)` で一覧を取る。
+  4. 各項目を `id`、`name`、`projectName`、`workStatus`、`issue`、`registeredAt` に変換する。`registeredAt` は F-07 の `toDisplay` で表示用の文字列にする。
+  5. 200 `{"items", "page", "totalPages", "totalCount"}` を返す。
+  6. 例外が出たら、内容を記録し、500 `{"message": 一覧を表示できませんでした。時間をおいて再度お試しください。}` を返す（K-10）。
+- 仮案として明記する事項
+  - F-01 が JSON の本文を配列にして `post` に渡す。JSON として読めない場合は空の配列にする（結果として 422 になる）。
+  - 例外の記録先は `error_log` とする。
+
 ### 3.3 F-05 `src/Report/ReportService.php`（処理の実行）
 
 #### メソッド
@@ -307,3 +330,4 @@ F-15, F-16 → F-14 → (HTTP で F-01 を呼ぶ)
 | 6 | 2026-12-22 | G-05 の値を仮案として反映（3.5 F-06、3.7 F-08：待機 5000 ミリ秒、アプリ側の再試行 0 回） | kazuaki-ishihara |
 | 7 | 2026-12-22 | 3.7 F-08 に DB ファイルの作成（PDO の既定の動作、仮案）とテーブルの作成（schema.sql の実行、G-06）の扱いを追記 | kazuaki-ishihara |
 | 8 | 2026-12-22 | 3.3 F-05 に登録メソッド（register、コンストラクタ、戻り値の形、例外、仮案）と注記を追記。P-01 の手順 4 を戻り値に合わせて修正 | kazuaki-ishihara |
+| 9 | 2026-12-22 | 3.2 F-02 にコンストラクタ、`post`、`list` のメソッド仕様を追加（仮案） | kazuaki-ishihara |
