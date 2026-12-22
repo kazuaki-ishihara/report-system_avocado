@@ -27,7 +27,7 @@
 | 単体テスト | `tests/Unit/` | `composer test:unit`（`composer.json` の `scripts.test:unit`） | 定義済み |
 | 結合テスト | `tests/Integration/`（予定） | `composer test:integration`（`composer.json` の `scripts.test:integration`） | 定義済み（テストコードは未作成） |
 | 単体と結合の両方 | `tests/Unit/`、`tests/Integration/` | `composer test:all`（`composer.json` の `scripts.test:all`） | 定義済み |
-| 機能テスト | test-design の FT-xxx に従い、人が手動で実施 | 手動 | 手順は test-design による |
+| 機能テスト | test-design の FT-xxx に従い、Playwright のコードで書く。人がローカル PC で実行する | `npm run test:feature`（人が手元で実行、CI では実行しない） | 手順は `docs/test-procedure.md` 7. と test-design による |
 
 - 単体テストは、データベースに接続しない。
 - 結合テストは、SQLite（PDO）を使う想定である。PHP の `pdo_sqlite` 拡張が必要になる。
@@ -64,3 +64,4 @@
 |---|---|---|---|
 | 1 | 2026-12-18 | 初版作成（テスト手順を `docs/test-procedure.md` に分離） | kazuaki-ishihara |
 | 2 | 2026-12-20 | 単体・結合・両方の実行コマンドを `test:unit`、`test:integration`、`test:all` に分割（旧 `composer test` は残さない）。§2 に実行方法を反映 | kazuaki-ishihara |
+| 3 | 2026-12-22 | 機能テストを Playwright のコードで書き、人がローカル PC で `npm run test:feature` を実行する方針に変更（CI では実行しない）。機能テストの行を更新 | kazuaki-ishihara |
