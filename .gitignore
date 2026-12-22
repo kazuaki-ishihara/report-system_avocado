@@ -1,2 +1,3 @@
 # Composer が取得するライブラリ（composer install で再作成する）
 /vendor/
+/database/reports.sqlite
