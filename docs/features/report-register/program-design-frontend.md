@@ -40,11 +40,11 @@ F-14 の仕様は仮案である。
 | 目的 | API への通信を1か所にまとめ、F-15、F-16 から使う。画面の表示は行わない。 |
 | 公開方法 | グローバル `window.ReportApi` として公開する（仮案）。ビルド工程と外部フレームワークは使わない（CLAUDE.md の技術構成）。 |
 | 関数 | `ReportApi.register(fields)`（登録）、`ReportApi.list(page)`（一覧）。 |
-| 入力 | `register` の `fields` は、`name`、`projectName`、`workStatus`、`issue` の4項目のオブジェクトとする。この4項目だけを送る（仮案）。`list` の `page` は1以上の整数とする。 |
+| 入力 | `register` の `fields` は、`name`、`projectName`、`workStatus`、`issue` の4項目のオブジェクトとする。この4項目だけを送る（仮案）。`list` の `page` は1以上の整数とする。1未満の値や整数でない値を渡した場合は、`TypeError` を投げる（仮案。通信ではなく呼び出し側の誤りとして扱うため、「例外を投げない」の対象外とする）。 |
 | 出力 | Promise を返す。解決値は `{status, data}` とする。`status` は HTTP ステータスコード。`data` は応答の JSON を解析した値。解析できない場合は `null`。 |
 | 通信失敗 | 接続できない等で fetch が例外になった場合は、`{status: 0, data: null}` を返す（例外を投げない）。 |
 | 登録の通信 | POST `/api/reports`。ヘッダは `Content-Type: application/json`、`Accept: application/json`。本文は `JSON.stringify` で作る。 |
-| 一覧の通信 | GET `/api/reports?page=N`。`N` は `encodeURIComponent` で埋め込む。キャッシュは `cache: 'no-store'` とする（仮案）。 |
+| 一覧の通信 | GET `/api/reports?page=N`。`N` は `encodeURIComponent` で埋め込む。ヘッダは `Accept: application/json` を付ける（仮案）。キャッシュは `cache: 'no-store'` とする（仮案）。 |
 | URL | 絶対パス `/api/reports` を使う。アプリはドキュメントルートから配信される前提とする（仮案）。 |
 | 再試行・タイムアウト | 行わない（仮案）。 |
 | ログ出力 | `console` への出力は行わない（仮案）。 |
@@ -73,3 +73,4 @@ F-14 の仕様は仮案である。
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-22 | 初版作成（program-design.md の 3.11〜3.16 を本書に移動。F-14 は API 通信の仕様を仮案として追記） | kazuaki-ishihara |
+| 2 | 2026-12-22 | F-14 に仮案を追記（`list` の不正な page は TypeError、一覧の GET に Accept ヘッダ） | kazuaki-ishihara |
