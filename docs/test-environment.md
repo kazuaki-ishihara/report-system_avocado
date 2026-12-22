@@ -25,7 +25,7 @@
 | 種類 | 置き場所 | 実行方法 | 状態 |
 |---|---|---|---|
 | 単体テスト | `tests/Unit/` | `composer test:unit`（`composer.json` の `scripts.test:unit`） | 定義済み |
-| 結合テスト | `tests/Integration/`（予定） | `composer test:integration`（`composer.json` の `scripts.test:integration`） | 定義済み（テストコードは未作成） |
+| 結合テスト | `tests/Integration/` | `composer test:integration`（`composer.json` の `scripts.test:integration`） | 定義済み |
 | 単体と結合の両方 | `tests/Unit/`、`tests/Integration/` | `composer test:all`（`composer.json` の `scripts.test:all`） | 定義済み |
 | 機能テスト | test-design の FT-xxx に従い、Playwright のコードで書く。人がローカル PC で実行する | `npm run test:feature`（人が手元で実行、CI では実行しない） | 手順は `docs/test-procedure.md` 7. と test-design による |
 
@@ -65,3 +65,4 @@
 | 1 | 2026-12-18 | 初版作成（テスト手順を `docs/test-procedure.md` に分離） | kazuaki-ishihara |
 | 2 | 2026-12-20 | 単体・結合・両方の実行コマンドを `test:unit`、`test:integration`、`test:all` に分割（旧 `composer test` は残さない）。§2 に実行方法を反映 | kazuaki-ishihara |
 | 3 | 2026-12-22 | 機能テストを Playwright のコードで書き、人がローカル PC で `npm run test:feature` を実行する方針に変更（CI では実行しない）。機能テストの行を更新 | kazuaki-ishihara |
+| 4 | 2026-12-22 | 結合テストの行から「予定」「テストコードは未作成」を削除（`tests/Integration/` に 18 件のテストが存在し、通過を確認済み） | kazuaki-ishihara |
