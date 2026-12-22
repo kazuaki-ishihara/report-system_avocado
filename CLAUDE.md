@@ -27,6 +27,7 @@
 | テスト設計 | [.claude/rules/test-design.md](.claude/rules/test-design.md) |
 | テストコード | [.claude/rules/tests.md](.claude/rules/tests.md) |
 | 製品コード | [.claude/rules/product-code.md](.claude/rules/product-code.md) |
+| 画面デザイン（public/ 配下の画面） | [.claude/rules/ui-design.md](.claude/rules/ui-design.md) |
 
 ## 4. 技術構成
 
