@@ -42,7 +42,7 @@ final class JsonResponseTest extends TestCase
     }
 
     /**
-     * @return array<string, array{int}>
+     * @return array<int, array{int}>
      */
     public static function ステータスコードの一覧(): array
     {
