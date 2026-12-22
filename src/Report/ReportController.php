@@ -102,19 +102,18 @@ final class ReportController
 
             // 5. 補正後のページの行を取得する。1ページあたり PER_PAGE 件（F-06）。
             $rows = $this->repository->findPage($resolved, ReportService::PER_PAGE);
+
+            // 6. DB の行（snake_case）を、API の項目（camelCase）に変換する。
+            //    保存済みの日時が想定外の形式なら例外になり、下の catch で 500 を返す。
+            $items = [];
+            foreach ($rows as $row) {
+                $items[] = $this->toItem($row);
+            }
         } catch (Throwable $e) {
             // 例外の内容は利用者に見せない。ログに残し、K-10 の汎用メッセージを返す。
             error_log('[ReportController::list] ' . $e::class . ': ' . $e->getMessage());
 
             return JsonResponse::render(500, ['message' => self::MSG_LIST_FAILED]);
-        }
-
-        // DB の行（snake_case）を、API の項目（camelCase）に変換する。
-        // 注意：この変換は try の外にあるため、ここで例外が出ても捕まえず、F-01 まで伝わる。
-        // 保存済みの日時が想定外の形式だった場合などが該当する（レビューで扱いを決める点）。
-        $items = [];
-        foreach ($rows as $row) {
-            $items[] = $this->toItem($row);
         }
 
         return JsonResponse::render(200, [
