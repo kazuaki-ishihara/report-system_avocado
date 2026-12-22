@@ -32,7 +32,7 @@ final class ReportServiceTest extends TestCase
     }
 
     /**
-     * @return array<string, array{?string, int}>
+     * @return array<int|string, array{?string, int}>
      */
     public static function ページ番号の一覧(): array
     {
