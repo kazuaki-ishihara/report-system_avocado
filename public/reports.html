@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  F-12 public/reports.html（SC-02 一覧画面）
+  設計: docs/features/report-register/program-design-frontend.md 3.12
+  詳細: docs/features/report-register/detailed-design.md 3.1、K-08、K-09、K-10、G-02
+  役割: 登録済みレポートの一覧（5列）、0件のメッセージ、読み込み失敗のメッセージ、
+        「前へ」「次へ」と現在のページ / 総ページ、登録画面（SC-01）へのリンクを置く。
+  動き（取得、表示の切り替え、ページ送り、登録成功の文言の表示）は js/list.js（F-16）が行う。
+  このファイルには処理を書かない。
+-->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>レポート一覧</title>
+  <!-- スタイル（F-13） -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="page-header">
+    <h1>レポート一覧</h1>
+    <!-- 登録画面（SC-01）へのリンク（K-07） -->
+    <a class="nav-link" href="index.html">登録画面へ</a>
+  </header>
+
+  <main>
+    <!-- 登録成功の文言（G-02、K-04）。js/list.js が一度だけ表示する -->
+    <div id="flash-message" class="form-message" role="status" hidden></div>
+
+    <!-- 読み込み失敗の文言（K-10）。失敗時は表を表示しない -->
+    <p id="list-error" class="form-message" role="alert" hidden>一覧を表示できませんでした。時間をおいて再度お試しください。</p>
+
+    <!-- 0件の文言（K-09）。0件のときは表を表示しない -->
+    <p id="list-empty" class="empty-message" hidden>登録されたレポートはありません。</p>
+
+    <!-- 一覧の表（詳細設計 3.1 の5列、1ページ20件、K-06 の並び順は API が行う） -->
+    <table id="report-table" class="report-table" hidden>
+      <thead>
+        <tr>
+          <th scope="col">登録日時</th>
+          <th scope="col">氏名</th>
+          <th scope="col">案件名</th>
+          <th scope="col">現場作業状況</th>
+          <th scope="col">問題や困りごと</th>
+        </tr>
+      </thead>
+      <!-- 行は js/list.js が作る。利用者の入力は文字として表示する -->
+      <tbody id="report-rows"></tbody>
+    </table>
+
+    <!-- ページ送り（K-08）。先頭では「前へ」、末尾では「次へ」を無効にする（js/list.js） -->
+    <nav class="pagination" aria-label="ページ送り">
+      <button type="button" id="prev-button">前へ</button>
+      <!-- 現在のページ / 総ページ（例：2 / 5） -->
+      <span id="page-status" class="pagination-status" aria-live="polite"></span>
+      <button type="button" id="next-button">次へ</button>
+    </nav>
+  </main>
+
+  <!-- API 通信（F-14）を先に読み込む。一覧の動き（F-16）がそれを使う -->
+  <script src="js/api.js"></script>
+  <script src="js/list.js"></script>
+</body>
+</html>
