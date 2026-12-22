@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!--
+  F-11 public/index.html（SC-01 登録画面）
+  設計: docs/features/report-register/program-design-frontend.md 3.11
+  詳細: docs/features/report-register/detailed-design.md 2.
+  役割: 4項目の入力欄、各項目の誤りの表示場所、登録ボタン、全体の表示場所、一覧（SC-02）へのリンクを置く。
+  動き（検証、送信、表示の切り替え）は js/register.js（F-15）が行う。
+  このファイルには処理を書かない。
+-->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>レポート登録</title>
+  <!-- スタイル（F-13） -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="page-header">
+    <h1>レポート登録</h1>
+    <!-- 一覧（SC-02）へのリンク（K-07） -->
+    <a class="nav-link" href="reports.html">一覧へ</a>
+  </header>
+
+  <main>
+    <!-- 全体のメッセージ（保存失敗時など、K-10）。成功時の文言は SC-02 に表示する（K-04）。 -->
+    <div id="form-message" class="form-message" role="alert" hidden></div>
+
+    <!-- novalidate: 検証は js/register.js が行い、項目ごとの誤りを表示する -->
+    <form id="report-form" class="report-form" novalidate>
+
+      <!-- 氏名：1行、必須、100文字以内（詳細設計 2.1） -->
+      <div class="field">
+        <label for="name">氏名 <span class="required">必須</span></label>
+        <p id="hint-name" class="hint">1行で入力してください（100文字以内）。</p>
+        <input type="text" id="name" name="name" class="input-single" aria-describedby="hint-name error-name">
+        <!-- 誤りのメッセージの場所（K-03）。誤りがないときは空のまま -->
+        <p id="error-name" class="field-error" aria-live="polite"></p>
+      </div>
+
+      <!-- 案件名：1行、必須、100文字以内（詳細設計 2.1） -->
+      <div class="field">
+        <label for="projectName">案件名 <span class="required">必須</span></label>
+        <p id="hint-projectName" class="hint">1行で入力してください（100文字以内）。</p>
+        <input type="text" id="projectName" name="projectName" class="input-single" aria-describedby="hint-projectName error-projectName">
+        <p id="error-projectName" class="field-error" aria-live="polite"></p>
+      </div>
+
+      <!-- 現場作業状況：複数行、必須、500文字以内（詳細設計 2.1） -->
+      <div class="field">
+        <label for="workStatus">現場作業状況 <span class="required">必須</span></label>
+        <p id="hint-workStatus" class="hint">改行して入力できます（500文字以内）。</p>
+        <textarea id="workStatus" name="workStatus" rows="6" class="input-multi" aria-describedby="hint-workStatus error-workStatus"></textarea>
+        <p id="error-workStatus" class="field-error" aria-live="polite"></p>
+      </div>
+
+      <!-- 問題や困りごと：複数行、必須、500文字以内（詳細設計 2.1） -->
+      <div class="field">
+        <label for="issue">問題や困りごと <span class="required">必須</span></label>
+        <p id="hint-issue" class="hint">改行して入力できます（500文字以内）。</p>
+        <textarea id="issue" name="issue" rows="6" class="input-multi" aria-describedby="hint-issue error-issue"></textarea>
+        <p id="error-issue" class="field-error" aria-live="polite"></p>
+      </div>
+
+      <div class="form-actions">
+        <!-- 送信中は js/register.js が無効にする（二重送信の防止） -->
+        <button type="submit" id="submit-button" class="button-primary">登録</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- API 通信（F-14）を先に読み込む。登録の動き（F-15）がそれを使う -->
+  <script src="js/api.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>
