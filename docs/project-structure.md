@@ -61,7 +61,7 @@ report-system_avocado/
 | `.gitignore` | 設定 | `vendor/` を Git に含めないため。 | `/vendor/` の1行。 | 含める |
 | `phpstan.neon` | 設定 | 静的解析（PHPStan）の対象と厳しさを定めるため。 | 水準 level 5。対象は `src` と `tests`。（`docs/test-environment.md` 4.） | 含める |
 | `phpcs.xml` | 設定 | フォーマット確認（PHP_CodeSniffer）の規則を定めるため。 | 規則は PSR-12。対象は `src` と `tests`。`tests/` のみ、メソッド名の規則と行の長さの規則を外す。（`docs/test-environment.md` 4.） | 含める |
-| `tests/Unit/` | テストコード | 単体テスト（UT-xxx）を書くため。テストを先に書き、失敗を確認してから製品コードを作る（工程 6）。 | PHPUnit のテストクラス5ファイル（後述 3.）。現在は未承認で、Git に含めていない。 | 未承認（承認後に1ファイルずつ含める） |
+| `tests/Unit/` | テストコード | 単体テスト（UT-xxx）を書くため。テストを先に書き、失敗を確認してから製品コードを作る（工程 6）。 | PHPUnit のテストクラス5ファイル（後述 3.）。 | 含める |
 | `docs/test-environment.md` | 文書 | テストに必要な環境（PHP の版、ツール、依存ライブラリ、静的解析の方法）を人が確認できるようにするため。 | 対象と前提、テストの種類、依存ライブラリ、静的解析・フォーマット確認。 | 含める（承認済み） |
 | `docs/test-procedure.md` | 文書 | テストの実行手順と、結果の記録方法を人が確認できるようにするため。 | 初回セットアップ、単体テスト、静的解析、結果の記録表。 | 含める（承認済み） |
 | `.claude/rules/tests.md` | ルール | テストコードの書き方（設計 ID の付け方、先に失敗を確認すること など）を AI に守らせるため。 | `tests/**` に適用。 | 含める（承認済み） |
@@ -84,7 +84,7 @@ report-system_avocado/
 | `JstClockTest.php` | UT-010〜UT-011 | 日本時間の日時の生成 |
 | `JsonResponseTest.php` | UT-012 | JSON 応答の出力 |
 
-- テストが対象とするクラスは、まだ作られていない。そのため、現時点で実行すると「クラスが見つからない」で失敗する（想定どおりの失敗）。
+- テストが対象とするクラスは `src/` に作成済みである。2026-12-23 に `composer test:all` を実行し、単体と結合を合わせて 69 件（233 アサーション）が通過した（PHP 8.5.4）。
 - クラス名とメソッド名は仮案である（`program-design.md` の F-xx に合わせて承認時に確定する）。
 
 ## 4. 実行コマンド
@@ -96,7 +96,7 @@ report-system_avocado/
 - PHP 8.3 での `composer install`、`composer test:unit`、`composer test:integration`、`composer test:all`、`composer analyse`、`composer format:check` の結果は未記録である。現在のローカル確認は PHP 8.5.4 で行っている。
 - `composer.lock` は PHP 8.5.4 で生成しているため、PHP 8.3 で再度確認する必要がある。
 - ルールの PER Coding Style 3.1 と、`phpcs.xml` の PSR-12 の関係は未解決である。
-- テスト実行の対象は、`tests/Unit/` と、将来作る `tests/Integration/` である。結合テストの実行方法は T-02 の回答により `composer test:integration`（`docs/test-procedure.md` 6.）と定めた。テストコードは未作成である。
+- テスト実行の対象は、`tests/Unit/` と `tests/Integration/` である。結合テストの実行方法は T-02 の回答により `composer test:integration`（`docs/test-procedure.md` 6.）と定めた。
 
 ## 6. 変更履歴
 
@@ -105,3 +105,4 @@ report-system_avocado/
 | 1 | 2026-12-18 | 初版作成（プロジェクト構成の説明） | kazuaki-ishihara |
 | 2 | 2026-12-20 | テストのコマンドを `test:unit`、`test:integration`、`test:all` に変更（旧 `composer test` は残さない）。T-02 の回答を反映 | kazuaki-ishihara |
 | 3 | 2026-12-23 | §1 のツリーを現在の構成に合わせる（`package.json`、`playwright.config.js`、`docs/README.md`、`docs/gitignore.md`、`tests/Integration/`、`tests/Feature/`、`poc/` を追加。`src/`、`public/`、`database/` を作成済みに変更）。§4 の実行コマンド表を削除し、`docs/test-procedure.md` への参照に変更（重複の削除） | kazuaki-ishihara |
+| 4 | 2026-12-23 | §2 の `tests/Unit/` の行を Git に含める状態に変更。§3 の「クラスは未作成」を「`src/` に作成済み、`composer test:all` で 69 件通過」に変更。§5 の「テストコードは未作成」を削除 | kazuaki-ishihara |
