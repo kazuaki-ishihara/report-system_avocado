@@ -33,6 +33,7 @@
 - 結合テストは、SQLite（PDO）を使う想定である。PHP の `pdo_sqlite` 拡張が必要になる。
 - 旧コマンド名 `composer test` は残さない（`scripts.test` は定義しない）。
 - `composer test:all` は、`tests/Unit/` と `tests/Integration/` を続けて実行する。
+- 機能テストのテスト用 DB（仮案）：テスト用 DB は `database/feature-test.sqlite` とし、テスト開始時と各テストの前に、`database/schema.sql` から作り直す（行は入れない）。テストの前提（空の DB がある状態）は共通処理で用意し、テストケースの中でスキーマを作らない。テストの中で DB に行を入れる場合は、テスト項目の前提条件に従って投入する。
 
 ## 3. 依存ライブラリの管理
 
@@ -66,3 +67,4 @@
 | 2 | 2026-12-20 | 単体・結合・両方の実行コマンドを `test:unit`、`test:integration`、`test:all` に分割（旧 `composer test` は残さない）。§2 に実行方法を反映 | kazuaki-ishihara |
 | 3 | 2026-12-22 | 機能テストを Playwright のコードで書き、人がローカル PC で `npm run test:feature` を実行する方針に変更（CI では実行しない）。機能テストの行を更新 | kazuaki-ishihara |
 | 4 | 2026-12-22 | 結合テストの行から「予定」「テストコードは未作成」を削除（`tests/Integration/` に 18 件のテストが存在し、通過を確認済み） | kazuaki-ishihara |
+| 5 | 2026-12-23 | 機能テスト用 DB の準備を仮案として追加（§2。`database/schema.sql` から各テストの前に作り直す。テストケースの中でスキーマを作らない） | kazuaki-ishihara |
