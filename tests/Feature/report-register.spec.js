@@ -62,6 +62,7 @@ test.describe('SC-01 登録画面', () => {
     await expect(page.locator('textarea#issue')).toBeVisible();
 
     await expect(page.locator('#submit-button')).toHaveText('登録');
+    await expect(page.getByRole('link', { name: '一覧へ' })).toBeVisible();
     await expect(page.getByRole('link', { name: '一覧へ' })).toHaveAttribute('href', 'reports.html');
   });
 
