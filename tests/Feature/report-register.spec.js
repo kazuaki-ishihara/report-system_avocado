@@ -361,6 +361,8 @@ test.describe('SC-02 一覧画面', () => {
   test('FT-018: Tab で全操作に移動でき、フォーカス位置が見える（SC-02）', async ({ page }) => {
     seedReports(makeRows(21));
     await page.goto('/reports.html');
+    // 一覧の取得と表示が終わるまで待つ（「前へ」の表示は取得後に決まるため）
+    await expect(page.locator('#page-status')).toHaveText('1 / 2');
 
     // 1ページ目：前へは出ない。登録画面へ → 次へ の順
     const order = await tabOrder(page, 2);
