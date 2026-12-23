@@ -1,0 +1,12 @@
+{
+  "name": "report-system-avocado-feature-tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "機能テスト（Playwright）。人がローカル PC で npm run test:feature を実行する。CI では実行しない。",
+  "scripts": {
+    "test:feature": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
