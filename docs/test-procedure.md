@@ -10,7 +10,7 @@
 
 1. ブランチを取得し、対象の `feature/*` ブランチに切り替える。
    ```
-   git switch feature/report-register
+   git switch <対象のブランチ名>
    ```
 2. PHP の版を確認する。PHP 8.3 以上であることを確認する（環境は `docs/test-environment.md` 1.）。
    ```
@@ -44,7 +44,7 @@
 
 - どちらも、エラーがあると終了コードが 0 以外になる。
 - フォーマットの違反を自動で直すには `composer format:fix` を使う。直した後は、差分を確認してから `composer format:check` を再実行する。
-- 静的解析の対象は `src/` と `tests/`。`src/` が無い段階では、`src` が無いことを示すエラーになる（製品コードの実装前は期待どおり）。
+- 静的解析の対象は `src/` と `tests/`。
 - 違反を解消するために、ツールの設定（`phpstan.neon`、`phpcs.xml`）を変更してはいけない。変更する場合は、理由を示して承認を得る。
 
 ## 4. 結果の読み方
@@ -70,7 +70,7 @@
 | 実施者 | （GitHub ユーザ名） |
 | ブランチ、コミット | feature/report-register、コミットID |
 | PHP の版 | `php -v` の結果 |
-| 実行コマンド | `composer test:unit`、`composer test:integration`、`composer test:all`（実施した種類に応じて一つ）、`composer analyse`、`composer format:check` |
+| 実行コマンド | `composer test:unit`、`composer test:integration`、`composer test:all`（実施した種類に応じて一つ）、`composer analyse`、`composer format:check`、`npm run test:feature` |
 | 結果 | OK / 失敗（テスト名と理由、または違反の内容） |
 
 ## 6. 結合テストの実施
@@ -84,15 +84,60 @@
    composer test:all
    ```
 2. 結果を記録する（第5節）。
-- `tests/Integration/` のテストコードが未作成の段階では、`Test file "tests/Integration" not found` で終了する（想定どおり）。
 
 ## 7. 機能テストの実施
 
-- 機能テストは Playwright のコードで書く。テストコードは `poc/02_playwright-ft-sample/` の構成（`tests/Feature/`）に倣う。
-- 実行は人が手元で行う。CI では実行しない。
-- 実行コマンドは `npm run test:feature` とする（テストの配置場所は機能ごとに `docs/features/<機能>/test-design.md` の FT-xxx に対応させる）。
-- 手順の詳細は、FT-xxx ごとのテストコードのコメントと `test-design.md` に従う。
-- 実施した FT-xxx ごとに、合否と日時を記録する。
+機能テストは Playwright で画面を操作して確認する。テストコードは `poc/02_playwright-ft-sample/` の構成（`tests/Feature/`）に倣う。
+項目は `docs/features/<機能>/test-design-feature.md` の FT-xxx に対応し、テストコードのコメントに FT-xxx の番号を示す。
+実行は人が手元で行う。CI では実行しない。
+
+### 7.1 初回セットアップ（初回、または `package.json` が変わったとき）
+
+1. 依存ライブラリを取得する。
+   ```
+   npm install
+   ```
+2. ブラウザ（Chromium）を導入する。
+   ```
+   npx playwright install chromium
+   ```
+   - 上の 1. と 2. の手順は未確定事項 T-06 に記載している。確定するまでは、この手順で実施し、結果に併記する。
+
+### 7.2 実行
+
+1. リポジトリのルートで次を実行する。
+   ```
+   npm run test:feature
+   ```
+2. テスト用の PHP サーバーと DB は、Playwright が自動で用意する（`playwright.config.js`）。
+   - PHP の内蔵サーバーを `127.0.0.1:8080` で起動する。人が手動で起動してはいけない。
+   - テスト用 DB（`database/feature-test.sqlite`）を使う。製品の DB（`database/reports.sqlite`）には触れない。
+   - テスト開始前に、`database/schema.sql` から DB を作り直す。各テストの前にも、空の状態に戻す。
+3. ポート 8080 が使用中だと開始できない（既存のサーバーは再利用しない設定）。使用中のプロセスが自分で起動したものである場合に限り、プロセス ID を確認して停止してから実行する。他の人が起動したプロセスは停止しない。
+4. 実行中の進み具合を見る場合は、次のいずれかを使う（`npm` の後ろの `--` 以降は Playwright に渡される）。
+   - ブラウザの動きを画面で見る: `npm run test:feature -- --headed`。テストは速く進むため、人の目が追いつかないことがある。
+   - 対話型 UI で 1 件ずつ見る: `npm run test:feature -- --ui`。テストの一覧と実行状況、操作前後の画面を確認でき、特定のテストだけ再実行できる。
+   - `--reporter=html` は実行後にレポートを作る形式のため、途中経過の確認には使えない。
+   - 速度を落とす方法は、CLI にはない（未確定事項 T-07）。
+
+### 7.3 結果の確認
+
+- 終了時に `N passed` または `N failed` が表示される。失敗したテスト名と理由は、同じ出力に表示される。
+- テストの件数と内容は、`tests/Feature/` の spec ファイルと `test-design-feature.md` の一覧に従う。
+
+### 7.4 失敗したとき
+
+- 失敗を解消するために、期待結果を変更してはいけない（`tests.md`）。
+- 失敗の理由を記録し、製品コードの不具合か、テストコードや手順の不備かを区別する。
+- 同じ条件で再実行して結果が変わる場合は、その事実をそのまま記録する。
+
+### 7.5 結果の記録
+
+実施した FT-xxx ごとに、次の表を PR の説明またはレビュー時に記録する（第5節の項目も併せて記録する）。
+
+| FT | 合否 | 日時 | 失敗時の内容（テスト名と理由） |
+|---|---|---|---|
+| FT-001 | OK / 失敗 | 2026-12-23 10:00 | — |
 
 ## 8. よくある問題
 
@@ -103,12 +148,15 @@
 | `Command "test" is not defined.` | リポジトリのルートで実行しているか確認する |
 | `Class not found` | 製品コードが未実装であることが原因。テストの失敗として記録する |
 | PHP の版が古い | PHP 8.3 以上を導入し直す |
+| `http://127.0.0.1:8080 is already used` | 8080 を使っているプロセスを確認する。自分で起動したものなら停止してから実行する（7.2 の 3.） |
 
 ## 9. 未確定事項
 
 | 番号 | 内容 | 確認先 |
 |---|---|---|
 | T-02 | 【回答済み】結合テストの実行方法（`composer` のスクリプトに追加するか、別の方法にするか）。回答：`composer.json` の scripts に `test:unit`、`test:integration`、`test:all` を定め、単体・結合・両方を実行できるようにする。旧名 `test` は残さない。反映先：本書 2.、6.、`docs/test-environment.md` 2.、`composer.json` の scripts | 依頼者 |
+| T-06 | 機能テストの準備手順（`npm install`、`npx playwright install chromium`）を本書の定めとしてよいか。repo には未定義のため、7.1 は仮の手順として記載している。定める場合は、ブラウザの版の扱い（固定するか、都度導入するか）も併せて決める必要がある | 依頼者 |
+| T-07 | 機能テストの実行を人の目で追えるように遅くする方法。CLI には無いため、`playwright.config.js` に環境変数（例：`FT_SLOW_MO`）で操作の待ち時間を入れ、あわせてタイムアウトも伸ばす案がある。設定ファイルの変更を伴うため、採否を決める必要がある | 依頼者 |
 
 ## 変更履歴
 
@@ -117,3 +165,5 @@
 | 1 | 2026-12-18 | 初版作成（`docs/test-environment.md` から分離） | kazuaki-ishihara |
 | 2 | 2026-12-20 | §7 機能テストを手動確認からコード（Playwright）で実行する方式に改訂 | kazuaki-ishihara |
 | 3 | 2026-12-20 | §2 の単体テストのコマンドを `composer test:unit` に変更。§6 に結合テストの実行方法（`test:integration`、`test:all`）を定め、§9 の T-02 を回答済みにする。旧名 `test` は残さない | kazuaki-ishihara |
+| 4 | 2026-12-23 | §7 機能テストの実施（7.1〜7.5）を追加。§5 に `npm run test:feature` を追加。§8 にポート使用中の対処を追加。§9 に T-06、T-07 を追加 | kazuaki-ishihara |
+| 5 | 2026-12-23 | §1 の切り替え先を対象のブランチ名に変更（固定のブランチ名を削除）。§3 と §6 の「`src/`、`tests/Integration/` が無い段階」の注記を削除（両方とも作成済みのため） | kazuaki-ishihara |
