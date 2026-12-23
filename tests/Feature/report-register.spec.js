@@ -162,8 +162,10 @@ test.describe('SC-01 登録画面', () => {
     await fillForm(page);
     await page.click('#submit-button');
     await expect(page.locator('#submit-button')).toBeDisabled();
-    // 無効化されたボタンは click イベントを発生させないため、直接 click() を呼んで2回目の押下を再現する
-    await page.evaluate(() => document.getElementById('submit-button').click());
+    // 送信中に利用者がもう一度「登録」を押す操作を再現する。
+    // 無効なボタンには click イベントは発生しないため、押下が届いてもリクエストは増えないことを確認する。
+    // force は、無効化されたボタンへの操作待ち（actionability）を省くためのもの。マウスの押下自体は行われる。
+    await page.click('#submit-button', { force: true });
 
     await page.waitForURL(/reports\.html$/);
     expect(postCount).toBe(1);
