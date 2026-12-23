@@ -1,0 +1,9 @@
+# Composer が取得するライブラリ（composer install で再作成する）
+/vendor/
+/database/reports.sqlite
+
+# 機能テスト（Playwright）の生成物とテスト用 DB
+/node_modules/
+/test-results/
+/playwright-report/
+/database/feature-test.sqlite*

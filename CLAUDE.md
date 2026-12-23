@@ -13,7 +13,7 @@
 - 目的は、人がコードとドキュメントをレビューし、理解できること。
 - AI が作成し、人が承認したものだけを次の工程に進める。
 - 承認を得るまで、次の変更に進まない。
-- 変更は依頼された範囲に限定し、推測で仕様を決めない。
+- 変更は依頼された範囲に限定する。不明な点は、`workflow.md` の未確定事項の基準に従って扱い、重大なものは確認を求め、それ以外は仮案として決めて提示する。
 
 ## 3. 段階別ルール一覧
 
@@ -27,12 +27,12 @@
 | テスト設計 | [.claude/rules/test-design.md](.claude/rules/test-design.md) |
 | テストコード | [.claude/rules/tests.md](.claude/rules/tests.md) |
 | 製品コード | [.claude/rules/product-code.md](.claude/rules/product-code.md) |
+| 画面デザイン（public/ 配下の画面） | [.claude/rules/ui-design.md](.claude/rules/ui-design.md) |
 
-## 4. 技術構成（要確認）
+## 4. 技術構成
 
-- バックエンド：PHP 8.3
+- バックエンド：PHP 8.3。フロントエンドからの要求を JSON の API で受けて応答する。
 - データベース：SQLite（PDO）。PHP バックエンドからのみアクセスする。
-- 画面：PHP テンプレート。HTML と CSS が基本で、JavaScript は必要な箇所のみ。
-- フロントエンドとバックエンドは分離しない。React は使用しない。
-
-要確認：本番環境の PHP バージョンと PDO SQLite の利用可否、確認先。
+- フロントエンド：HTML、CSS、JavaScript（ブラウザ標準）で画面を作る。ビルド工程は使わない。外部のフレームワークは使わない。
+- フロントエンドとバックエンドは分離する。フロントエンドは、バックエンドの API を fetch で呼び出して画面を表示する。
+- 本番環境：PHP 8.3 と PDO SQLite を利用できる（依頼者確認済み）。
