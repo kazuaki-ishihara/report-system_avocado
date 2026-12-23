@@ -10,7 +10,7 @@
 
 1. ブランチを取得し、対象の `feature/*` ブランチに切り替える。
    ```
-   git switch feature/report-register
+   git switch <対象のブランチ名>
    ```
 2. PHP の版を確認する。PHP 8.3 以上であることを確認する（環境は `docs/test-environment.md` 1.）。
    ```
@@ -44,7 +44,7 @@
 
 - どちらも、エラーがあると終了コードが 0 以外になる。
 - フォーマットの違反を自動で直すには `composer format:fix` を使う。直した後は、差分を確認してから `composer format:check` を再実行する。
-- 静的解析の対象は `src/` と `tests/`。`src/` が無い段階では、`src` が無いことを示すエラーになる（製品コードの実装前は期待どおり）。
+- 静的解析の対象は `src/` と `tests/`。
 - 違反を解消するために、ツールの設定（`phpstan.neon`、`phpcs.xml`）を変更してはいけない。変更する場合は、理由を示して承認を得る。
 
 ## 4. 結果の読み方
@@ -84,7 +84,6 @@
    composer test:all
    ```
 2. 結果を記録する（第5節）。
-- `tests/Integration/` のテストコードが未作成の段階では、`Test file "tests/Integration" not found` で終了する（想定どおり）。
 
 ## 7. 機能テストの実施
 
@@ -167,3 +166,4 @@
 | 2 | 2026-12-20 | §7 機能テストを手動確認からコード（Playwright）で実行する方式に改訂 | kazuaki-ishihara |
 | 3 | 2026-12-20 | §2 の単体テストのコマンドを `composer test:unit` に変更。§6 に結合テストの実行方法（`test:integration`、`test:all`）を定め、§9 の T-02 を回答済みにする。旧名 `test` は残さない | kazuaki-ishihara |
 | 4 | 2026-12-23 | §7 機能テストの実施（7.1〜7.5）を追加。§5 に `npm run test:feature` を追加。§8 にポート使用中の対処を追加。§9 に T-06、T-07 を追加 | kazuaki-ishihara |
+| 5 | 2026-12-23 | §1 の切り替え先を対象のブランチ名に変更（固定のブランチ名を削除）。§3 と §6 の「`src/`、`tests/Integration/` が無い段階」の注記を削除（両方とも作成済みのため） | kazuaki-ishihara |
