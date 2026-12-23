@@ -85,7 +85,6 @@ test.describe('SC-01 登録画面', () => {
 
     // 入力値は残る
     await expect(page.locator('#workStatus')).toHaveValue('あ'.repeat(501));
-    await expect(page.locator('#workStatus')).toHaveValue('あ'.repeat(501));
 
     // 登録されていない
     const list = await page.request.get('/api/reports?page=1');
