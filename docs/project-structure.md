@@ -14,25 +14,34 @@ report-system_avocado/
 ├── .gitignore                Git に含めないファイルの指定
 ├── composer.json             PHP のライブラリとテストの実行コマンドの定義
 ├── composer.lock             ライブラリの版の固定（再現用）
+├── package.json              Playwright（機能テスト）の定義
+├── package-lock.json         Node.js ライブラリの版の固定（再現用）
+├── playwright.config.js      機能テスト（Playwright）の設定
 ├── phpstan.neon              静的解析（PHPStan）の設定
 ├── phpcs.xml                 フォーマット確認（PHP_CodeSniffer）の設定
 ├── .claude/
 │   └── rules/                工程ごとのルール（AI が従う決まり）
 ├── docs/
+│   ├── README.md             文書の索引（一覧と確認の順序）
 │   ├── test-environment.md   テスト環境の文書
 │   ├── test-procedure.md     テスト実施手順の文書
 │   ├── project-structure.md  本書
+│   ├── gitignore.md          .gitignore の説明
 │   └── features/
 │       └── report-register/  機能「レポート登録」の設計文書
+├── public/                   公開フォルダ（HTML、CSS、JavaScript、API の入口）
+├── src/                      製品コード（PHP）
+├── database/                 データベースの定義（schema.sql）
 ├── tests/
-│   └── Unit/                 単体テストのコード
-├── vendor/                   Composer が取得したライブラリ（Git に含めない・ローカルのみ）
-├── src/                      製品コード（PHP）※ 未作成
-├── public/                   公開フォルダ（HTML、CSS、JavaScript、API の入口）※ 未作成
-└── database/                 データベースの定義（SQLite）※ 未作成
+│   ├── Unit/                 単体テストのコード
+│   ├── Integration/          結合テストのコード
+│   └── Feature/              機能テスト（Playwright）のコード
+├── poc/                      試作コード（テスト構成の参考元。docs/test-procedure.md 参照）
+└── vendor/                   Composer が取得したライブラリ（Git に含めない・ローカルのみ）
 ```
 
-- `src/`、`public/`、`database/` は、製品コードの工程（工程 7）で作る。現時点では存在しない。作成する内容は `docs/features/report-register/program-design.md` の 2. に定めている。
+- `src/`、`public/`、`database/` は、製品コードの工程（工程 7）で作成した。作成する内容は `docs/features/report-register/program-design.md` の 2. に定めている。
+- 文書の一覧と確認の順序は `docs/README.md` に定めている。
 - `vendor/` は `composer install` で作られる。`.gitignore` により Git の管理対象外である。
 
 ## 2. テスト環境のために追加したファイルとフォルダ
@@ -78,19 +87,9 @@ report-system_avocado/
 - テストが対象とするクラスは、まだ作られていない。そのため、現時点で実行すると「クラスが見つからない」で失敗する（想定どおりの失敗）。
 - クラス名とメソッド名は仮案である（`program-design.md` の F-xx に合わせて承認時に確定する）。
 
-## 4. 実行コマンドと役割
+## 4. 実行コマンド
 
-| コマンド | 対応する設定 | 役割 |
-|---|---|---|
-| `composer install` | `composer.json`、`composer.lock` | ライブラリを `vendor/` に取得する。 |
-| `composer test:unit` | `composer.json`（`phpunit tests/Unit`） | 単体テストを実行する。 |
-| `composer test:integration` | `composer.json`（`phpunit tests/Integration`） | 結合テストを実行する。 |
-| `composer test:all` | `composer.json`（`phpunit tests/Unit tests/Integration`） | 単体テストと結合テストを続けて実行する。 |
-| `composer analyse` | `phpstan.neon` | 静的解析（PHPStan）を実行する。 |
-| `composer format:check` | `phpcs.xml` | フォーマット確認（PHPCS）を実行する。 |
-| `composer format:fix` | `phpcs.xml` | フォーマットを自動修正する（PHPCBF）。修正後は `format:check` で確認する。 |
-
-実行の詳細と、結果の記録方法は `docs/test-procedure.md` に従う。
+実行コマンドと役割は `docs/test-procedure.md` に定める。本書には記載しない。
 
 ## 5. 未確定事項・注意点
 
@@ -105,3 +104,4 @@ report-system_avocado/
 |---|---|---|---|
 | 1 | 2026-12-18 | 初版作成（プロジェクト構成の説明） | kazuaki-ishihara |
 | 2 | 2026-12-20 | テストのコマンドを `test:unit`、`test:integration`、`test:all` に変更（旧 `composer test` は残さない）。T-02 の回答を反映 | kazuaki-ishihara |
+| 3 | 2026-12-23 | §1 のツリーを現在の構成に合わせる（`package.json`、`playwright.config.js`、`docs/README.md`、`docs/gitignore.md`、`tests/Integration/`、`tests/Feature/`、`poc/` を追加。`src/`、`public/`、`database/` を作成済みに変更）。§4 の実行コマンド表を削除し、`docs/test-procedure.md` への参照に変更（重複の削除） | kazuaki-ishihara |
