@@ -53,7 +53,7 @@
 |---|---|
 | 目的 | Cookie の名前と属性を1か所にまとめ、設定と失効を行う。 |
 | 対応する処理 | 詳細設計 2.（Cookie）、P-02 手順 6、P-04 手順 4 |
-| 依存先 | なし（HTTP の応答ヘッダへの出力は PHP の標準関数を使う） |
+| 依存先 | 送信処理（コンストラクタで受け取る。既定は PHP の標準関数 `setcookie`。仮案 T-07） |
 | 入力 | 要求の Cookie（連想配列）、セッション識別子（設定時） |
 | 出力 | 要求から読んだ値（または null）。応答ヘッダへの Cookie の出力 |
 
@@ -65,6 +65,12 @@
 | `readValue` | メソッド | `array $cookies` | `?string` | 名前 `NAME` の値を返す。無い場合、または空文字の場合は null を返す。 |
 | `setValue` | メソッド | `string $value` | `void` | 値を設定する。属性は `HttpOnly`、`Secure`、`SameSite=Lax`、`Path=/` とし、有効期限は指定しない（2.）。 |
 | `expire` | メソッド | なし | `void` | 値を空文字にし、有効期限を過去の日時（Unix 時刻 1）にして送る（ログアウト時の無効化、2.）。 |
+
+コンストラクタ（仮案 T-07）：`__construct(?callable $sender = null)`
+
+- 送信処理 `$sender` の形式は `callable(string $name, string $value, array $options): bool` とする。`$options` のキーは `path`、`secure`、`httponly`、`samesite` とし、有効期限を指定する場合のみ `expires` を含める。
+- `$sender` が null の場合は、PHP の標準関数 `setcookie` を使う。
+- 単体テストでは、`$sender` に記録用の処理を渡して、名前・値・属性を確認する。応答ヘッダへの実際の出力は結合テスト（IT-104）で確認する。
 
 - 属性の根拠は基本設計 5.4、Q-101（HTTPS を使うため Secure を付ける）に従う。
 - 有効期限を指定しないため、期限の判定は F-04 の最終操作日時で行う（2.、S-05）。
@@ -242,6 +248,7 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | T-04 | `current` は、P-01 の出力として利用者 ID と CSRF トークンの両方を返す（P-05 で両方を使うため。3.4）。 | 3.4 |
 | T-05 | 日本時間の日時は既存の F-07 を使う（新しく作らない）。 | 2.、3.4 |
 | T-06 | F-06 の `state` と `logout` は、F-09 の `render` の戻り値（配列）を返す。出力は public/api/index.php（F-01）が行う。 | 3.8 |
+| T-07 | F-01 は送信処理をコンストラクタで受け取る（既定は `setcookie`）。単体テストは記録用の送信処理を渡して確認する。CLI の PHPUnit では `headers_list()` で Set-Cookie を確認できないため（3.1）。 | 3.1、test-design-unit UT-103、UT-105 |
 
 ## 変更履歴
 
@@ -249,3 +256,4 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 |---|---|---|---|
 | 1 | 2026-12-24 | 初版作成（セッションのプログラム設計。F-01〜F-06 の新規ファイル、F-07〜F-09 の利用、F-10 の追記、仮案 T-01〜T-05、未確定事項 G-01〜G-02） | kazuaki-ishihara |
 | 2 | 2026-12-24 | F-06 の state と logout の戻り値を F-09 の render の配列に変更し、出力は public/api/index.php が行うこととする（仮案 T-06 を追加）。UT-118 の確認方法を戻り値に合わせるため | kazuaki-ishihara |
+| 3 | 2026-12-24 | F-01 の依存先に送信処理を追加し、コンストラクタ（`?callable $sender`）を仮案 T-07 として追加。UT-103、UT-105 の確認方法を、CLI で Set-Cookie を取得できないため記録用の送信処理に変更するため（test-design-unit 版 4 に合わせる） | kazuaki-ishihara |
