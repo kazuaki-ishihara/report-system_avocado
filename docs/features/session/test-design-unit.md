@@ -173,9 +173,35 @@
   1. 戻り値の配列の status は 401 であり、body は message が「ログインしてください。」の JSON 文字列である。
   2. 戻り値の配列の status は 200 であり、body は `{"user_id":2,"csrf_token":"c1"}` の JSON 文字列である。CSRF 照合は行わない。
 
+## テストケースとテストクラス・メソッドの対応
+
+各テストケースが、テストコード（`tests/Unit/`）のどのクラスのどのメソッドで実装されているかを示す。テストメソッド名は、テストケース番号で始まる。
+
+| テストケース | テストクラス（tests/Unit/） | テストメソッド |
+|---|---|---|
+| UT-101 | SessionTokenTest | testUT101_トークンIDは64文字の16進数で毎回異なる |
+| UT-102 | SessionTokenTest | testUT102_ハッシュはSHA256の16進数で決定的に計算される |
+| UT-103 | SessionCookieTest | testUT103_Cookieの属性を設定する |
+| UT-104 | SessionTokenTest | testUT104_CSRFトークンは64文字の16進数で毎回異なる |
+| UT-105 | SessionCookieTest | testUT105_Cookieを失効させる |
+| UT-106 | SessionTokenTest | testUT106_照合は一致するときだけtrueになる |
+| UT-107 | SessionServiceTest | testUT107_ログイン中の再ログインを拒否する |
+| UT-108 | SessionServiceTest | testUT108_ログインでセッションを作成する |
+| UT-109 | SessionServiceTest | testUT109_CSRF照合が一致すると真を返す |
+| UT-110 | SessionServiceTest | testUT110_CSRF照合が不一致または欠落の場合は偽を返す |
+| UT-111 | SessionServiceTest | testUT111_期限ちょうど60分は有効と判定する |
+| UT-112 | SessionServiceTest | testUT112_期限切れのセッションは無効として削除する |
+| UT-113 | SessionServiceTest | testUT113_有効な確認で最終操作日時を更新する |
+| UT-114 | SessionServiceTest | testUT114_確認の戻り値は利用者IDとCSRFトークンを含む |
+| UT-115 | JstClockTest | testUT115_日本時間の固定時刻を保存形式でそのまま返す |
+| UT-116 | SessionServiceTest | testUT116_Cookieがないかまたは有効なセッションのログアウトは成功する |
+| UT-117 | SessionServiceTest | testUT117_CSRF不一致のログアウトは拒否し削除しない |
+| UT-118 | SessionControllerTest | testUT118_状態の確認の応答を返す |
+
 ## 変更履歴
 
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-24 | 初版作成（単体テスト UT-101〜UT-118） | kazuaki-ishihara |
 | 2 | 2026-12-24 | UT-118 の期待される結果を、F-06 の戻り値（F-09 の render の配列の status と body）を確認する文言に変更し、対応に F-09、T-06 を追加（program-design 版 2 に合わせる） | kazuaki-ishihara |
+| 3 | 2026-12-24 | テストケースとテストクラス・メソッドの対応表を追加（UT-101〜UT-118） | kazuaki-ishihara |
