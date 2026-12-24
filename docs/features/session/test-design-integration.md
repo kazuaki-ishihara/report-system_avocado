@@ -160,8 +160,33 @@
   - 本文に例外の詳細（スタックトレース、SQL 文）を含まない。
   - error_log に内容が記録される。
 
+## テストケースとテストクラス・メソッドの対応
+
+各テストケースが、テストコード（`tests/Integration/`）のどのクラスのどのメソッドで実装されているかを示す。テストメソッド名は、テストケース番号で始まる。
+
+| テストケース | テストクラス（tests/Integration/） | テストメソッド |
+|---|---|---|
+| IT-101 | SessionIntegrationTest | testIT101SchemaCanRunTwiceAndSessionsTableMatchesDesign |
+| IT-102 | SessionIntegrationTest | testIT102RepositoryInsertFindTouchDeleteWork |
+| IT-103 | SessionIntegrationTest | testIT103OnlyHashOfSessionIdIsStored |
+| IT-104 | SessionIntegrationTest | testIT104LoginSetsCookieWithDesignedAttributes |
+| IT-105 | SessionIntegrationTest | testIT105LoginWhileActiveIsRejectedAndSessionUnchanged |
+| IT-106 | SessionIntegrationTest | testIT106StateCheckReturnsUserAndExtendsLastOperated |
+| IT-107 | SessionIntegrationTest | testIT107ExactlySixtyMinutesIsStillValid |
+| IT-108 | SessionIntegrationTest | testIT108SixtyMinutesOneSecondIsExpired |
+| IT-109 | SessionIntegrationTest | testIT109LogoutWithMatchingCsrfDeletesSessionAndExpiresCookie |
+| IT-110 | SessionIntegrationTest | testIT110LogoutWithWrongCsrfReturns403AndKeepsSession |
+| IT-111 | SessionIntegrationTest | testIT111LogoutWithoutCsrfHeaderReturns403 |
+| IT-112 | SessionIntegrationTest | testIT112LogoutDeletesOnlyThatSession |
+| IT-113 | SessionIntegrationTest | testIT113LogoutWithoutCookieKeepsOtherSessions |
+| IT-114 | SessionIntegrationTest | testIT114LogoutWithExpiredCookieSkipsCsrfAndExpiresCookie |
+| IT-115 | SessionIntegrationTest | testIT115SameCookieAfterLogoutReturns401 |
+| IT-116 | SessionIntegrationTest | testIT116StateCheckWithoutCookieReturns401 |
+| IT-117 | SessionIntegrationTest | testIT117UnexpectedExceptionReturns500WithoutDetailsAndLogsError |
+
 ## 変更履歴
 
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-24 | 初版作成（結合テスト IT-101〜IT-117） | kazuaki-ishihara |
+| 2 | 2026-12-24 | テストケースとテストクラス・メソッドの対応表を追加（IT-101〜IT-117） | kazuaki-ishihara |
