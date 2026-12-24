@@ -194,9 +194,10 @@ logout の手順（P-04）
 #### メソッド（仮案）
 
 - `__construct(SessionService $service, SessionCookie $cookie, JsonResponse $json)`（JsonResponse は F-09 の利用を仮定する）
-- `state(?string $cookieValue): void`（P-05。応答を出力する）
-- `logout(?string $cookieValue, ?string $givenToken): void`（P-04。応答を出力する）
+- `state(?string $cookieValue): array`（P-05。応答の配列を返す）
+- `logout(?string $cookieValue, ?string $givenToken): array`（P-04。応答の配列を返す）
 
+- 戻り値は、F-09 `JsonResponse::render` の戻り値（キー `status`、`headers`、`body`）とする（仮案 T-06）。F-06 は出力（echo やヘッダの送信）を行わない。送信は public/api/index.php（F-01）が行う。report-register の ReportController と同じ形式とする。
 - 成功時のログアウトの応答の本文は `{}` とする（仮案。「未確定事項」ではない一般的な応答）。ステータスは 200。
 - `state` の応答の JSON キーは、S-09 のとおり `user_id` と `csrf_token` とする。
 
@@ -240,9 +241,11 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | T-03 | 予期しない例外は 500 とし、内容は error_log に記録する（3.8）。 | 3.8 |
 | T-04 | `current` は、P-01 の出力として利用者 ID と CSRF トークンの両方を返す（P-05 で両方を使うため。3.4）。 | 3.4 |
 | T-05 | 日本時間の日時は既存の F-07 を使う（新しく作らない）。 | 2.、3.4 |
+| T-06 | F-06 の `state` と `logout` は、F-09 の `render` の戻り値（配列）を返す。出力は public/api/index.php（F-01）が行う。 | 3.8 |
 
 ## 変更履歴
 
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-24 | 初版作成（セッションのプログラム設計。F-01〜F-06 の新規ファイル、F-07〜F-09 の利用、F-10 の追記、仮案 T-01〜T-05、未確定事項 G-01〜G-02） | kazuaki-ishihara |
+| 2 | 2026-12-24 | F-06 の state と logout の戻り値を F-09 の render の配列に変更し、出力は public/api/index.php が行うこととする（仮案 T-06 を追加）。UT-118 の確認方法を戻り値に合わせるため | kazuaki-ishihara |
