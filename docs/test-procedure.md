@@ -101,7 +101,7 @@
    ```
    npx playwright install chromium
    ```
-   - 上の 1. と 2. の手順は未確定事項 T-06 に記載している。確定するまでは、この手順で実施し、結果に併記する。
+   - 上の 1. と 2. の手順は、未確定事項 T-06 の回答により本書の定めとする。既存のブラウザは使わず、Playwright が指定する版の Chromium を使う。版は `package.json` と `package-lock.json` で固定する。
 
 ### 7.2 実行
 
@@ -156,7 +156,7 @@
 | 番号 | 内容 | 確認先 |
 |---|---|---|
 | T-02 | 【回答済み】結合テストの実行方法（`composer` のスクリプトに追加するか、別の方法にするか）。回答：`composer.json` の scripts に `test:unit`、`test:integration`、`test:all` を定め、単体・結合・両方を実行できるようにする。旧名 `test` は残さない。反映先：本書 2.、6.、`docs/test-environment.md` 2.、`composer.json` の scripts | 依頼者 |
-| T-06 | 機能テストの準備手順（`npm install`、`npx playwright install chromium`）を本書の定めとしてよいか。repo には未定義のため、7.1 は仮の手順として記載している。定める場合は、ブラウザの版の扱い（固定するか、都度導入するか）も併せて決める必要がある | 依頼者 |
+| T-06 | 【回答済み】機能テストの準備手順（`npm install`、`npx playwright install chromium`）を本書の定めとしてよいか。ブラウザの版の扱い。回答：2 つの手順を本書の定めとする。既存のブラウザは使わず、Playwright が指定する版の Chromium を `npx playwright install chromium` で入れる。版は `package.json` と `package-lock.json` で固定する。反映先：本書 7.1 | 依頼者 |
 | T-07 | 機能テストの実行を人の目で追えるように遅くする方法。CLI には無いため、`playwright.config.js` に環境変数（例：`FT_SLOW_MO`）で操作の待ち時間を入れ、あわせてタイムアウトも伸ばす案がある。設定ファイルの変更を伴うため、採否を決める必要がある | 依頼者 |
 | T-08 | 機能テストで Secure 付き Cookie が HTTP で保存されるか（未確認）。内容と確認先は `docs/test-environment.md` 5. の T-08 を参照。結果により 7.2 の実行環境が変わる可能性がある | 依頼者 |
 
@@ -170,3 +170,4 @@
 | 4 | 2026-12-23 | §7 機能テストの実施（7.1〜7.5）を追加。§5 に `npm run test:feature` を追加。§8 にポート使用中の対処を追加。§9 に T-06、T-07 を追加 | kazuaki-ishihara |
 | 5 | 2026-12-23 | §1 の切り替え先を対象のブランチ名に変更（固定のブランチ名を削除）。§3 と §6 の「`src/`、`tests/Integration/` が無い段階」の注記を削除（両方とも作成済みのため） | kazuaki-ishihara |
 | 6 | 2026-12-24 | §7.2 にセッション機能の FT-101〜FT-107 を login 機能の完成後に実施する旨を追加。§7.5 に FT-xxx ごとに 1 行で記録する旨を追加。§9 に T-08 の参照行を追加 | kazuaki-ishihara |
+| 7 | 2026-12-24 | §7.1 の仮の注記を削除し、ブラウザの導入を Playwright 指定の版の Chromium に固定する定めに変更。§9 の T-06 を回答済みにする | kazuaki-ishihara |
