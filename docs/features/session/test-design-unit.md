@@ -31,9 +31,9 @@
 
 ## UT-103 Cookie の属性（設定）
 
-- 対応する設計：F-01、2.、Q-101、A-3、R-003、G-02
-- 前提条件：なし
-- 操作手順：SessionCookie::setValue("v") を呼ぶ。出力された Set-Cookie ヘッダを取得する。
+- 対応する設計：F-01、2.、Q-101、A-3、R-003、G-02、T-07
+- 前提条件：SessionCookie を、呼び出された引数を記録する送信処理を渡して生成する。
+- 操作手順：SessionCookie::setValue("v") を呼ぶ。記録された送信処理の呼び出し（名前、値、オプション）を取得する。
 - 期待される結果：
   - 名前は `avocado_session`、値は `v`。
   - 属性に Path=/、HttpOnly、Secure、SameSite=Lax を含む。
@@ -50,9 +50,9 @@
 
 ## UT-105 Cookie の失効
 
-- 対応する設計：F-01、2.
-- 前提条件：なし
-- 操作手順：SessionCookie::expire() を呼ぶ。出力された Set-Cookie ヘッダを取得する。
+- 対応する設計：F-01、2.、T-07
+- 前提条件：SessionCookie を、呼び出された引数を記録する送信処理を渡して生成する。
+- 操作手順：SessionCookie::expire() を呼ぶ。記録された送信処理の呼び出し（名前、値、オプション）を取得する。
 - 期待される結果：
   - 値は空である。
   - 有効期限は Unix 時刻 1（過去）である。
@@ -205,3 +205,4 @@
 | 1 | 2026-12-24 | 初版作成（単体テスト UT-101〜UT-118） | kazuaki-ishihara |
 | 2 | 2026-12-24 | UT-118 の期待される結果を、F-06 の戻り値（F-09 の render の配列の status と body）を確認する文言に変更し、対応に F-09、T-06 を追加（program-design 版 2 に合わせる） | kazuaki-ishihara |
 | 3 | 2026-12-24 | テストケースとテストクラス・メソッドの対応表を追加（UT-101〜UT-118） | kazuaki-ishihara |
+| 4 | 2026-12-24 | UT-103、UT-105 の確認方法を、CLI で Set-Cookie を取得できないため記録用の送信処理の呼び出しを確認する方法に変更し、対応に T-07 を追加（program-design 版 3 に合わせる）。期待される結果は変更なし | kazuaki-ishihara |
