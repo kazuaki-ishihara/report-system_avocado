@@ -164,17 +164,18 @@
 
 ## UT-118 状態の確認 API の応答
 
-- 対応する設計：P-05、S-09、K-04、5.（応答）、F-06、T-01
+- 対応する設計：P-05、S-09、K-04、5.（応答）、F-06、F-09、T-01、T-06
 - 前提条件：SessionService の current をテストダブルで置き換える。
 - 操作手順：
   1. current が null を返す状態で SessionController::state(null) を呼ぶ。
   2. current が userId = 2、csrfToken = `"c1"` を返す状態で state(有効な Cookie 値) を呼ぶ。
 - 期待される結果：
-  1. 401 を返し、本文の message は「ログインしてください。」である。
-  2. 200 を返し、本文は `{"user_id":2,"csrf_token":"c1"}` の JSON である。CSRF 照合は行わない。
+  1. 戻り値の配列の status は 401 であり、body は message が「ログインしてください。」の JSON 文字列である。
+  2. 戻り値の配列の status は 200 であり、body は `{"user_id":2,"csrf_token":"c1"}` の JSON 文字列である。CSRF 照合は行わない。
 
 ## 変更履歴
 
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-24 | 初版作成（単体テスト UT-101〜UT-118） | kazuaki-ishihara |
+| 2 | 2026-12-24 | UT-118 の期待される結果を、F-06 の戻り値（F-09 の render の配列の status と body）を確認する文言に変更し、対応に F-09、T-06 を追加（program-design 版 2 に合わせる） | kazuaki-ishihara |
