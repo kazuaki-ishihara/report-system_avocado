@@ -45,4 +45,20 @@ final class JstClockTest extends TestCase
 
         $this->assertSame('2026-12-17 09:00:00', $clock->now());
     }
+
+    /**
+     * UT-115：日時の形式（日本時間の固定時刻をそのまま保存形式で返す）。
+     * 対応：A-7、T-05、F-07
+     *
+     * 前提条件：現在時刻を日本時間の2026-12-24 09:05:03に固定する。
+     * 操作手順：保存用の登録日時を取得する。
+     * 期待される結果：「2026-12-24 09:05:03」となる（変換されず、分と秒もゼロ埋めされる）。
+     */
+    public function testUT115_日本時間の固定時刻を保存形式でそのまま返す(): void
+    {
+        $fixed = new DateTimeImmutable('2026-12-24 09:05:03', new DateTimeZone('Asia/Tokyo'));
+        $clock = new JstClock(static fn (): DateTimeImmutable => $fixed);
+
+        $this->assertSame('2026-12-24 09:05:03', $clock->now());
+    }
 }
