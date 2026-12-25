@@ -1,6 +1,6 @@
 # テスト設計（単体）：セッション
 
-概要は [test-design.md](test-design.md) を参照する。本書は、単体テスト UT-101〜UT-118 を記載する。
+概要は [test-design.md](test-design.md) を参照する。本書は、単体テスト UT-101〜UT-121 を記載する。
 
 - 種類：単体テスト
 - 配置：`tests/Unit/` 以下。クラス名は docs/project-structure.md に従う。
@@ -173,6 +173,34 @@
   1. 戻り値の配列の status は 401 であり、body は message が「ログインしてください。」の JSON 文字列である。
   2. 戻り値の配列の status は 200 であり、body は `{"user_id":2,"csrf_token":"c1"}` の JSON 文字列である。CSRF 照合は行わない。
 
+## UT-119 ログアウト API の応答（成功）
+
+- 対応する設計：P-04、S-07、F-06、F-09、T-06、T-07
+- 前提条件：SessionService の logout と SessionCookie の送信処理をテストダブルで置き換える。logout は true を返す状態にする。
+- 操作手順：SessionController::logout(有効な Cookie 値, "c1") を呼ぶ。
+- 期待される結果：
+  - 戻り値の配列の status は 200 であり、body は `{}` の JSON 文字列である（program-design 3.8 の仮案。未確定事項を参照）。
+  - SessionCookie の失効（expire）が 1 回呼ばれる。
+
+## UT-120 ログアウト API の応答（CSRF 不一致）
+
+- 対応する設計：P-04（K-02）、S-07、S-08、5.（応答）、F-06、F-09、T-06
+- 前提条件：SessionService の logout をテストダブルで置き換える。logout は false を返す状態にする。
+- 操作手順：SessionController::logout(有効な Cookie 値, "c2") を呼ぶ。
+- 期待される結果：
+  - 戻り値の配列の status は 403 であり、body は message が「操作を完了できませんでした。画面を再読み込みして、もう一度お試しください。」の JSON 文字列である。
+  - SessionCookie の失効（expire）は呼ばれない。
+
+## UT-121 ログアウト API の応答（予期しない例外）
+
+- 対応する設計：P-04、F-06、F-09、T-06
+- 前提条件：SessionService の logout をテストダブルで置き換える。logout は例外（RuntimeException）を投げる状態にする。
+- 操作手順：SessionController::logout(有効な Cookie 値, "c1") を呼ぶ。
+- 期待される結果：
+  - 戻り値の配列の status は 500 であり、body は message が「操作を完了できませんでした。時間をおいて再度お試しください。」の JSON 文字列である（仮案。未確定事項を参照）。
+  - SessionCookie の失効（expire）は呼ばれない。
+  - 例外は呼び出し側へ伝播しない。
+
 ## テストケースとテストクラス・メソッドの対応
 
 各テストケースが、テストコード（`tests/Unit/`）のどのクラスのどのメソッドで実装されているかを示す。テストメソッド名は、テストケース番号で始まる。
@@ -197,6 +225,9 @@
 | UT-116 | SessionServiceTest | testUT116_Cookieがないかまたは有効なセッションのログアウトは成功する |
 | UT-117 | SessionServiceTest | testUT117_CSRF不一致のログアウトは拒否し削除しない |
 | UT-118 | SessionControllerTest | testUT118_状態の確認の応答を返す |
+| UT-119 | SessionControllerTest | testUT119_ログアウトの成功は200を返しCookieを失効させる |
+| UT-120 | SessionControllerTest | testUT120_CSRF不一致のログアウトは403を返しCookieを失効させない |
+| UT-121 | SessionControllerTest | testUT121_ログアウトで予期しない例外が起きたら500を返す |
 
 ## 変更履歴
 
@@ -206,3 +237,4 @@
 | 2 | 2026-12-24 | UT-118 の期待される結果を、F-06 の戻り値（F-09 の render の配列の status と body）を確認する文言に変更し、対応に F-09、T-06 を追加（program-design 版 2 に合わせる） | kazuaki-ishihara |
 | 3 | 2026-12-24 | テストケースとテストクラス・メソッドの対応表を追加（UT-101〜UT-118） | kazuaki-ishihara |
 | 4 | 2026-12-24 | UT-103、UT-105 の確認方法を、CLI で Set-Cookie を取得できないため記録用の送信処理の呼び出しを確認する方法に変更し、対応に T-07 を追加（program-design 版 3 に合わせる）。期待される結果は変更なし | kazuaki-ishihara |
+| 5 | 2026-12-25 | ログアウト API の応答の単体テストを追加（UT-119〜UT-121、SessionController::logout の成功、CSRF 不一致、予期しない例外）。UT-119 の成功時の本文 `{}`、UT-121 の 500 の文言は仮案（program-design 3.8 に合わせる）。見出しを UT-101〜UT-121 に更新 | kazuaki-ishihara |
