@@ -18,7 +18,7 @@ use UnexpectedValueException;
  *
  * 依存先：F-02（SessionToken）、F-03（SessionRepository）、F-07（JstClock）、F-05（SessionAlreadyActiveException）。
  */
-final class SessionService
+class SessionService
 {
     /** 最終操作日時からの有効期間（分）。S-05。 */
     private const LIFETIME_SECONDS = 60 * 60;
