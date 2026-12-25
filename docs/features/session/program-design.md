@@ -175,6 +175,9 @@ logout の手順（P-04）
 | 対応する応答 | 409（詳細設計 5.、S-08）。本文の文言は F-06 が返す。 |
 
 - 例外の内容（メッセージ）は利用者に見せない。F-06 が詳細設計 5. の文言を返す。
+- F-06 は `SessionAlreadyActiveException` だけを 409 にする。`RuntimeException` 全般は捕まえない。
+  - 理由：`PDOException` や `UnexpectedValueException` も `RuntimeException` を継承している。`RuntimeException` を捕まえると、DB 障害などの予期しない例外も 409 になり、利用者に誤った案内が出るため。
+  - 予期しない例外は、F-06 では 409 にせず、3.8 の方針に従って 500 とし、内容は error_log に記録する。
 
 ### 3.6 F-10 `database/schema.sql`（sessions テーブルの定義を追記）
 
@@ -267,3 +270,4 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | 3 | 2026-12-24 | F-01 の依存先に送信処理を追加し、コンストラクタ（`?callable $sender`）を仮案 T-07 として追加。UT-103、UT-105 の確認方法を、CLI で Set-Cookie を取得できないため記録用の送信処理に変更するため（test-design-unit 版 4 に合わせる） | kazuaki-ishihara |
 | 4 | 2026-12-25 | F-01 のコンストラクタで送信処理を受け取る理由（単体テストの確認方法、確認範囲の分担、本番の動作の維持、依存先の渡し方の統一）を 3.1 に明記する（仮案 T-07 の補足） | kazuaki-ishihara |
 | 5 | 2026-12-25 | F-10 の sessions の列の定義を database-design.md 4.2 に一元化し、本書の 3.6 は参照に変更する | kazuaki-ishihara |
+| 6 | 2026-12-25 | F-06 は SessionAlreadyActiveException だけを 409 にし、RuntimeException 全般は捕まえないことを 3.5 に明記する（PDOException などが含まれるため） | kazuaki-ishihara |
