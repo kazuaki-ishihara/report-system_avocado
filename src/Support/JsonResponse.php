@@ -18,11 +18,11 @@ final class JsonResponse
      * JSON 応答を組み立てる。
      *
      * @param int $status ステータスコード
-     * @param array<string, mixed> $body 応答の配列
+     * @param array<string, mixed>|object $body 応答の配列、または空のオブジェクト（{} を返すとき）
      * @return array{status: int, headers: array<string, string>, body: string}
      * @throws \JsonException 本文を JSON にできない場合
      */
-    public static function render(int $status, array $body): array
+    public static function render(int $status, array|object $body): array
     {
         return [
             'status' => $status,

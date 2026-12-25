@@ -7,3 +7,6 @@
 /test-results/
 /playwright-report/
 /database/feature-test.sqlite*
+
+# 学習用サンプルの実行時に作られる DB
+/poc/05_session-sample/database/*.sqlite
