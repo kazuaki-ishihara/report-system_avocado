@@ -10,7 +10,7 @@ namespace App\Session;
  * 属性（HttpOnly、Secure、SameSite=Lax、Path=/）はこのクラスに集約する。
  * 有効期限は指定しない（期限の判定は SessionService が最終操作日時で行う）。
  */
-final class SessionCookie
+class SessionCookie
 {
     public const NAME = 'avocado_session';
 
