@@ -181,12 +181,13 @@ logout の手順（P-04）
 | 項目 | 内容 |
 |---|---|
 | 目的 | sessions テーブル（詳細設計 3.1）を作成する。 |
-| 追記内容 | `CREATE TABLE IF NOT EXISTS sessions`。列は session_hash（TEXT、主キー、一意、NOT NULL）、user_id（INTEGER、NOT NULL）、csrf_token（TEXT、NOT NULL）、created_at（TEXT、NOT NULL）、last_operated_at（TEXT、NOT NULL）。 |
-| 制約 | user_id の外部キー（login 機能の利用者テーブル）は「未確定事項 G-01」を参照。 |
-| 作成の仕組み | report-register の G-06 と同じく、初回の接続時に schema.sql を実行する（F-08）。 |
+| 定義の所在 | 列・型・制約は [database-design.md](../../database-design.md) 4.2 を正とする。本節には列を記載しない。 |
+| 追記内容 | `database/schema.sql` に `CREATE TABLE IF NOT EXISTS sessions` を追記する。定義の内容は database-design.md 4.2 に従う。 |
+| 制約 | user_id の外部キーは、database-design.md 7. の「未確定事項 G-01」を参照。 |
+| 作成の仕組み | database-design.md 1.（初期化）に従い、初回の接続時に schema.sql を実行する（F-08）。 |
 
-- 日時の列は、「YYYY-MM-DD HH:mm:ss」（日本時間）の文字列を保存する（A-7）。
-- 既存の reports テーブルの定義は変更しない。
+- 日時の形式は database-design.md 6.（共通の規約）に従う。
+- 既存の reports テーブルの定義は変更しない（database-design.md 3.）。
 
 ### 3.7 F-08 の利用（既存、report-register の F-08）
 
@@ -265,3 +266,4 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | 2 | 2026-12-24 | F-06 の state と logout の戻り値を F-09 の render の配列に変更し、出力は public/api/index.php が行うこととする（仮案 T-06 を追加）。UT-118 の確認方法を戻り値に合わせるため | kazuaki-ishihara |
 | 3 | 2026-12-24 | F-01 の依存先に送信処理を追加し、コンストラクタ（`?callable $sender`）を仮案 T-07 として追加。UT-103、UT-105 の確認方法を、CLI で Set-Cookie を取得できないため記録用の送信処理に変更するため（test-design-unit 版 4 に合わせる） | kazuaki-ishihara |
 | 4 | 2026-12-25 | F-01 のコンストラクタで送信処理を受け取る理由（単体テストの確認方法、確認範囲の分担、本番の動作の維持、依存先の渡し方の統一）を 3.1 に明記する（仮案 T-07 の補足） | kazuaki-ishihara |
+| 5 | 2026-12-25 | F-10 の sessions の列の定義を database-design.md 4.2 に一元化し、本書の 3.6 は参照に変更する | kazuaki-ishihara |
