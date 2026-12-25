@@ -105,7 +105,7 @@ final class SessionIntegrationTest extends TestCase
         $pdo2 = Connection::open($path, self::SCHEMA_PATH);
 
         $this->assertSame([
-            'session_hash TEXT notnull=0 pk=1',
+            'session_hash TEXT notnull=1 pk=1',
             'user_id INTEGER notnull=1 pk=0',
             'csrf_token TEXT notnull=1 pk=0',
             'created_at TEXT notnull=1 pk=0',
