@@ -16,7 +16,7 @@
 - 操作手順：Connection で接続し、schema.sql を実行する。もう一度実行する。
 - 期待される結果：
   - 1 回目と 2 回目のどちらも失敗しない（IF NOT EXISTS）。
-  - PRAGMA table_info(sessions) の結果が、session_hash TEXT（主キー）、user_id INTEGER NOT NULL、csrf_token TEXT NOT NULL、created_at TEXT NOT NULL、last_operated_at TEXT NOT NULL と一致する。
+  - PRAGMA table_info(sessions) の結果が、session_hash TEXT NOT NULL（主キー）、user_id INTEGER NOT NULL、csrf_token TEXT NOT NULL、created_at TEXT NOT NULL、last_operated_at TEXT NOT NULL と一致する。
   - 同じ DB の report-register のテーブルは変更されない。
 
 ## IT-102 sessions の登録、取得、更新、削除
@@ -190,3 +190,4 @@
 |---|---|---|---|
 | 1 | 2026-12-24 | 初版作成（結合テスト IT-101〜IT-117） | kazuaki-ishihara |
 | 2 | 2026-12-24 | テストケースとテストクラス・メソッドの対応表を追加（IT-101〜IT-117） | kazuaki-ishihara |
+| 3 | 2026-12-25 | IT-101 の期待値を修正（session_hash を NOT NULL の主キーとする。database-design.md に合わせる） | kazuaki-ishihara |
