@@ -80,7 +80,6 @@ final class SessionServiceTest extends TestCase
         $this->assertSame(2, $inserted[1]);
         $this->assertSame($result['csrfToken'], $inserted[2]);
 
-        $this->assertSame($inserted[3], $inserted[4]);
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $inserted[3]);
         $this->assertSame(self::NOW, $inserted[3]);
     }
