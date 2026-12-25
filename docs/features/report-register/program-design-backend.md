@@ -204,7 +204,7 @@
 
 | メソッド | 引数 | 戻り値 | 対応する処理 | 仕様 |
 |---|---|---|---|---|
-| `render` | `int $status`（ステータスコード）、`array $body`（応答の配列） | `array`（キー: `status` の `int`、`headers` の `array`、`body` の `string`） | UT-012 | 静的メソッド。`status` は引数のステータスコードを返す。`headers` は `Content-Type` を `application/json; charset=UTF-8` とする。`body` は `$body` を JSON にした文字列とし、日本語はエスケープせずに含める（`JSON_UNESCAPED_UNICODE`）。JSON にできない場合は例外とする（`JSON_THROW_ON_ERROR`）。 |
+| `render` | `int $status`（ステータスコード）、`array\|object $body`（応答の配列、または空のオブジェクト `(object) []`。空のオブジェクトは本文を `{}` にするために使う） | `array`（キー: `status` の `int`、`headers` の `array`、`body` の `string`） | UT-012、UT-119（session の F-06 経由） | 静的メソッド。`status` は引数のステータスコードを返す。`headers` は `Content-Type` を `application/json; charset=UTF-8` とする。`body` は `$body` を JSON にした文字列とし、日本語はエスケープせずに含める（`JSON_UNESCAPED_UNICODE`）。空の配列は `[]` になるため、本文を `{}` とする場合は `(object) []` を渡す（仮案）。JSON にできない場合は例外とする（`JSON_THROW_ON_ERROR`）。 |
 
 ## 変更履歴
 
@@ -212,3 +212,4 @@
 |---|---|---|---|
 | 1 | 2026-12-22 | 初版作成（program-design.md の 3.1〜3.10 を本書に移動。内容は変更なし） | kazuaki-ishihara |
 | 2 | 2026-12-25 | F-10 の reports の列の定義を参照に変更し、テーブル一覧と共通の規約を database-design.md に従うこととする（列の定義は database-design.md 4.1 を正とし、内容は変更なし） | kazuaki-ishihara |
+| 3 | 2026-12-25 | 3.10 F-09 の render の引数 body を array\|object とし、空のオブジェクト（本文 `{}`、仮案）を渡せるようにする（session の F-06 の UT-119 のため。既存の呼び出しは配列のまま変更なし） | kazuaki-ishihara |
