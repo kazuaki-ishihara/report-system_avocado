@@ -1,8 +1,8 @@
 # データベース設計：全機能共通
 
 複数の機能が共有するデータベースの構成を定める。
-機能ごとのテーブルの詳細は、各機能の文書（レポート登録は [detailed-design-data.md](features/report-register/detailed-design-data.md)、セッションは [program-design.md](features/session/program-design.md) の 3.6）を参照する。
-本書は、テーブルの一覧、保存先、接続時の初期化、テーブル間の関係、共通の規約を定める。
+本書は、テーブルの一覧、列の定義、保存先、接続時の初期化、テーブル間の関係、共通の規約を定める。
+機能の処理（いつ読み書きするか）は、各機能の文書（レポート登録は [detailed-design-data.md](features/report-register/detailed-design-data.md) の 3.、セッションは [program-design.md](features/session/program-design.md) の 3.6）に記載する。
 
 ## 1. 全体の構成
 
@@ -19,7 +19,7 @@
 
 | テーブル名 | 役割 | 定義元 | 主な利用機能 |
 |---|---|---|---|
-| reports | レポートの登録内容を保存する | D-01（detailed-design-data.md 2.） | report-register |
+| reports | レポートの登録内容を保存する | D-01（本書 4.1） | report-register |
 | sessions | ログイン中のセッションを保存する | F-10（session/program-design.md 3.6） | session |
 
 ## 3. 定義ファイル（database/schema.sql）
@@ -30,15 +30,32 @@
 
 ## 4. テーブルの定義（概要）
 
-各テーブルの列の詳細は、定義元の文書を正とする。本書では、テーブル間の関係と共通の規約だけを記載する。
+テーブルの列（名前、型、制約）は本書に記載し、各機能の文書はここを参照する。テーブル間の関係と共通の規約も本書に記載する。
 
 ### 4.1 reports（D-01）
 
+| 列名 | 型 | 制約 | 内容 |
+|---|---|---|---|
+| id | INTEGER | 主キー、自動採番、NOT NULL | データを一意に識別する。並び順には使わない（詳細設計 K-01） |
+| name | TEXT | NOT NULL、1文字以上 100文字以下、改行を含まない | 氏名。入力の検証は詳細設計 2.2（V-01〜V-03）に従う |
+| project_name | TEXT | NOT NULL、1文字以上 100文字以下、改行を含まない | 案件名。入力の検証は詳細設計 2.2 に従う |
+| work_status | TEXT | NOT NULL、1文字以上 500文字以下、改行を含んでよい | 現場作業状況。入力の検証は詳細設計 2.2 に従う |
+| issue | TEXT | NOT NULL、1文字以上 500文字以下、改行を含んでよい | 問題や困りごと。入力の検証は詳細設計 2.2 に従う |
+| registered_at | TEXT | NOT NULL | 登録日時。「YYYY-MM-DD HH:MM:SS」、日本時間で保存する（詳細設計 K-05）。システムが登録時に記録し、利用者は入力しない（R-005） |
+
 - 主キーは id（整数、自動採番）。
-- 登録日時（registered_at）は日本時間で保存する（K-05）。
-- 更新は登録のみ。既存の行は変更しない。
+- 更新は登録のみ。既存の行は変更しない（編集、削除は範囲外）。
+- 参照元と更新のタイミングは、[detailed-design-data.md](features/report-register/detailed-design-data.md) の 3. に記載する。
 
 ### 4.2 sessions（F-10）
+
+| 列名 | 型 | 制約 | 内容 |
+|---|---|---|---|
+| session_hash | TEXT | 主キー、一意、NOT NULL | セッション識別子の SHA-256 のハッシュ値 |
+| user_id | INTEGER | NOT NULL | 利用者 ID（外部キーは未確定事項 G-01） |
+| csrf_token | TEXT | NOT NULL | CSRF トークン |
+| created_at | TEXT | NOT NULL | 作成日時（「YYYY-MM-DD HH:MM:SS」、日本時間） |
+| last_operated_at | TEXT | NOT NULL | 最終操作日時（「YYYY-MM-DD HH:MM:SS」、日本時間） |
 
 - 主キーは session_hash（セッション識別子のハッシュ値）。セッション識別子そのものは保存しない（仮案 A-1）。
 - 利用者 ID（user_id）は、login 機能のユーザ情報を参照する予定である。参照の制約は未確定（G-01）。
@@ -71,3 +88,4 @@
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-25 | 初版作成（テーブル一覧、定義ファイル、共通の規約、未確定事項 G-01、G-07） | kazuaki-ishihara |
+| 2 | 2026-12-25 | sessions の列（名前、型、制約、内容）を 4.2 に追加する。reports の列（名前、型、制約、内容）を 4.1 に追加する。列の定義を本書に一元化し、テーブル一覧と保存先の参照を本書の内容に合わせる | kazuaki-ishihara |
