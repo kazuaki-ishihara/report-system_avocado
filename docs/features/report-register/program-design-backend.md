@@ -146,7 +146,8 @@
 | 項目 | 内容 |
 |---|---|
 | 目的 | D-01（テーブル名 reports）を作成する。 |
-| 内容 | 詳細設計 `detailed-design-data.md` 2. の項目、型、必須、制約をそのまま定義する。 |
+| 定義の所在 | 列・型・必須・制約は [database-design.md](../../database-design.md) の 4.1 を正とする。テーブルの一覧と共通の規約は同じく database-design.md に従う。本節には列を記載しない。 |
+| 内容 | `database/schema.sql` に、D-01（reports）の定義を database-design.md 4.1 のとおり記載する。 |
 | 依存先 | なし（F-08 が接続後に実行する想定。実行の仕組みは「未確定事項 G-06」を参照）。 |
 
 ### 3.7 F-08 `src/Database/Connection.php`（接続）
@@ -210,3 +211,4 @@
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-22 | 初版作成（program-design.md の 3.1〜3.10 を本書に移動。内容は変更なし） | kazuaki-ishihara |
+| 2 | 2026-12-25 | F-10 の reports の列の定義を参照に変更し、テーブル一覧と共通の規約を database-design.md に従うこととする（列の定義は database-design.md 4.1 を正とし、内容は変更なし） | kazuaki-ishihara |
