@@ -21,7 +21,7 @@
 | 4. 処理 P-03（CSRF トークンを照合する） | 3.4 `src/Session/SessionService.php`（verifyCsrf）、3.2 `src/Session/SessionToken.php`（matches） |
 | 4. 処理 P-04（ログアウトする） | 3.4 `src/Session/SessionService.php`（logout）、3.1 `src/Session/SessionCookie.php`（expire） |
 | 4. 処理 P-05（ログイン状態と CSRF トークンを返す） | 3.8 `src/Session/SessionController.php`（state） |
-| 5. 応答（401、403、409） | 3.8 `src/Session/SessionController.php`、3.5 `src/Session/SessionAlreadyActiveException.php` |
+| 5. 応答（401、403、409） | 3.8 `src/Session/SessionController.php`（401、403）、3.5 `src/Session/SessionAlreadyActiveException.php`（409 は login 機能の Controller が変換） |
 | 6. 仮案 S-01、S-03、S-04 | 3.1、3.2 |
 | 6. 仮案 S-08、S-09 | 3.8 |
 
@@ -172,12 +172,13 @@ logout の手順（P-04）
 |---|---|
 | 目的 | 有効なセッションがあるときのログインを、例外で呼び出し元へ伝える。 |
 | 継承 | `RuntimeException`（仮案） |
-| 対応する応答 | 409（詳細設計 5.、S-08）。本文の文言は F-06 が返す。 |
+| 対応する応答 | 409（詳細設計 5.、S-08）。本文の文言は login 機能の Controller が返す。 |
 
-- 例外の内容（メッセージ）は利用者に見せない。F-06 が詳細設計 5. の文言を返す。
-- F-06 は `SessionAlreadyActiveException` だけを 409 にする。`RuntimeException` 全般は捕まえない。
+- 例外の内容（メッセージ）は利用者に見せない。login 機能の Controller が詳細設計 5. の文言を返す。
+- 409 への変換は login 機能の Controller が行う（案 B）。`SessionAlreadyActiveException` だけを 409 にし、`RuntimeException` 全般は捕まえない。
   - 理由：`PDOException` や `UnexpectedValueException` も `RuntimeException` を継承している。`RuntimeException` を捕まえると、DB 障害などの予期しない例外も 409 になり、利用者に誤った案内が出るため。
-  - 予期しない例外は、F-06 では 409 にせず、3.8 の方針に従って 500 とし、内容は error_log に記録する。
+  - 予期しない例外は、409 にせず、login 機能の Controller で 500 とし、内容は error_log に記録する（F-06 の 3.8 と同じ方針）。
+  - F-06 は `create` を呼ばないため、この変換は持たない（3.8）。
 
 ### 3.6 F-10 `database/schema.sql`（sessions テーブルの定義を追記）
 
@@ -204,7 +205,8 @@ logout の手順（P-04）
 | ログイン状態を返す（P-05） | Cookie の値 | F-04 の `current` を呼ぶ。有効なら利用者 ID と CSRF トークンを返す。無効なら未ログインの応答を返す。CSRF 照合は行わない。 | 200 `{"user_id": n, "csrf_token": "..."}`、または 401 `{"message": "ログインしてください。"}`（S-08、S-09） |
 | ログアウトする（P-04） | Cookie の値、ヘッダ `X-CSRF-Token` の値 | F-04 の `logout` を呼ぶ。true なら F-01 の `expire` で Cookie を失効させる。false なら CSRF 不一致の応答を返す。 | 200（完了）、または 403 `{"message": "操作を完了できませんでした。画面を再読み込みして、もう一度お試しください。"}`（S-08） |
 
-- 本機能の応答は、詳細設計 5. の表に従う。ログイン拒否（409）は、login 機能が F-04 の `create` を呼ぶ際に発生し、本クラスは F-05 を 409 `{"message": "すでにログインしています。ログアウトしてから、再度ログインしてください。"}` に変換する（S-08）。
+- 本機能の応答は、詳細設計 5. の表に従う。ログイン拒否（409）は、login 機能の Controller が F-04 の `create` を呼ぶ際に発生する。F-05 を 409 `{"message": "すでにログインしています。ログアウトしてから、再度ログインしてください。"}` に変換するのは login 機能の Controller であり、本クラスは変換しない（S-08。案 B）。
+- 本クラスは `create` を呼ばず、F-05 も扱わない。ログインの処理（`create`、`setValue`）は login 機能に属する。
 - 例外の内容は利用者に返さない。予期しない例外は F-09 の 500 とし、内容は error_log に記録する（仮案）。
 - 要求の読み取り：Cookie は要求の Cookie、CSRF トークンは要求ヘッダ `X-CSRF-Token` から読む（K-01）。ヘッダが無い場合は null とする。
 
@@ -271,3 +273,4 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | 4 | 2026-12-25 | F-01 のコンストラクタで送信処理を受け取る理由（単体テストの確認方法、確認範囲の分担、本番の動作の維持、依存先の渡し方の統一）を 3.1 に明記する（仮案 T-07 の補足） | kazuaki-ishihara |
 | 5 | 2026-12-25 | F-10 の sessions の列の定義を database-design.md 4.2 に一元化し、本書の 3.6 は参照に変更する | kazuaki-ishihara |
 | 6 | 2026-12-25 | F-06 は SessionAlreadyActiveException だけを 409 にし、RuntimeException 全般は捕まえないことを 3.5 に明記する（PDOException などが含まれるため） | kazuaki-ishihara |
+| 7 | 2026-12-25 | 409 への変換を F-06 から login 機能の Controller に移す（案 B）。3.5 と 3.8 を変更し、冒頭の対応表の 5. の行を更新する | kazuaki-ishihara |
