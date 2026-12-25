@@ -16,7 +16,7 @@ use PDO;
  *
  * 依存先：F-08（PDO）。
  */
-final class SessionRepository
+class SessionRepository
 {
     /**
      * @param PDO $pdo F-08（Connection::open）で作成済みの接続。このクラスは接続を作らない。
