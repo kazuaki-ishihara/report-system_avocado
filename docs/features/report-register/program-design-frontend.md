@@ -43,9 +43,9 @@ F-14 の仕様は仮案である。
 | 入力 | `register` の `fields` は、`name`、`projectName`、`workStatus`、`issue` の4項目のオブジェクトとする。この4項目だけを送る（仮案）。`list` の `page` は1以上の整数とする。1未満の値や整数でない値を渡した場合は、`TypeError` を投げる（仮案。通信ではなく呼び出し側の誤りとして扱うため、「例外を投げない」の対象外とする）。 |
 | 出力 | Promise を返す。解決値は `{status, data}` とする。`status` は HTTP ステータスコード。`data` は応答の JSON を解析した値。解析できない場合は `null`。 |
 | 通信失敗 | 接続できない等で fetch が例外になった場合は、`{status: 0, data: null}` を返す（例外を投げない）。 |
-| 登録の通信 | POST `/api/reports`。ヘッダは `Content-Type: application/json`、`Accept: application/json`。本文は `JSON.stringify` で作る。 |
-| 一覧の通信 | GET `/api/reports?page=N`。`N` は `encodeURIComponent` で埋め込む。ヘッダは `Accept: application/json` を付ける（仮案）。キャッシュは `cache: 'no-store'` とする（仮案）。 |
-| URL | 絶対パス `/api/reports` を使う。アプリはドキュメントルートから配信される前提とする（仮案）。 |
+| 登録の通信 | POST（経路は routing 設計の経路表に従う）。ヘッダは `Content-Type: application/json`、`Accept: application/json`。本文は `JSON.stringify` で作る。 |
+| 一覧の通信 | GET（経路は routing 設計の経路表に従う）。クエリは `page=N`。`N` は `encodeURIComponent` で埋め込む。ヘッダは `Accept: application/json` を付ける（仮案）。キャッシュは `cache: 'no-store'` とする（仮案）。 |
+| URL | 経路は routing 設計の経路表に従い、絶対パスで指定する。アプリはドキュメントルートから配信される前提とする（仮案）。 |
 | 再試行・タイムアウト | 行わない（仮案）。 |
 | ログ出力 | `console` への出力は行わない（仮案）。 |
 | 利用者への文言 | 文言は F-15、F-16 が決める（K-10）。F-14 は文言を持たない。 |
@@ -76,3 +76,4 @@ F-14 の仕様は仮案である。
 | 2 | 2026-12-22 | F-14 に仮案を追記（`list` の不正な page は TypeError、一覧の GET に Accept ヘッダ） | kazuaki-ishihara |
 | 3 | 2026-12-22 | F-16 の手順に、ページ番号の取得元（URL のクエリ `?page=`）と、不正な page を1ページ目として扱う仮案を追記 | kazuaki-ishihara |
 | 4 | 2026-12-22 | F-15 の手順と備考に、実装に合わせて次を追記（再送信時の表示の消去、送信中のボタンの無効化、`aria-invalid` の付与と解除、誤りの項目へのフォーカス移動、`sessionStorage` の保存。新しく決めた項目は仮案） | kazuaki-ishihara |
+| 5 | 2026-12-26 | ルーティングの重複を削除し routing 設計に一元化。3.14 F-14 の登録と一覧の通信の経路、URL の記載を routing 設計の経路表（detailed-design 2.3）への参照に変更（仕様の内容は変更なし） | kazuaki-ishihara |
