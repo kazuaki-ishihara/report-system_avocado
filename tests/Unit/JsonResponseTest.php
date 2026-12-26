@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 final class JsonResponseTest extends TestCase
 {
     /**
-     * UT-012：JSON 応答の Content-Type、文字コード、本文、日本語の扱い。
+     * UT-REPORT_REGISTER-012：JSON 応答の Content-Type、文字コード、本文、日本語の扱い。
      * 対応：F-09、3.10
      *
      * 前提条件：任意の応答の配列（日本語を含む）と、ステータスコード（200、201、422）。
