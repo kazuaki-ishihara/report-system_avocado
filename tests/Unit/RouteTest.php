@@ -11,14 +11,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * 単体テスト：経路の定義（F-02）
- * 設計：テスト設計 単体（UT-201〜UT-203）
+ * 設計：テスト設計 単体（UT-ROUTING-001〜UT-ROUTING-003）
  *
  * Route は、パス、メソッド、振り分け先の機能、500 の本文を保持する。
  */
 final class RouteTest extends TestCase
 {
     /**
-     * UT-201：経路 1 件の生成と項目の取得。
+     * UT-ROUTING-001：経路 1 件の生成と項目の取得。
      * 対応：F-02、2.1、R-005
      *
      * 前提条件：なし。
@@ -37,7 +37,7 @@ final class RouteTest extends TestCase
     }
 
     /**
-     * UT-202：経路のパスの制約。
+     * UT-ROUTING-002：経路のパスの制約。
      * 対応：F-02、2.1
      *
      * 前提条件：なし。
@@ -56,7 +56,7 @@ final class RouteTest extends TestCase
     }
 
     /**
-     * UT-202 の入力データ：不正なパスの一覧。
+     * UT-ROUTING-002 の入力データ：不正なパスの一覧。
      * 各要素は、パスの値 1 つ（期待される結果は例外）。
      *
      * @return array<string, array{string}>
@@ -71,7 +71,7 @@ final class RouteTest extends TestCase
     }
 
     /**
-     * UT-203：メソッド、機能、本文の制約。
+     * UT-ROUTING-003：メソッド、機能、本文の制約。
      * 対応：F-02、2.1、2.2
      *
      * 前提条件：なし。
@@ -94,7 +94,7 @@ final class RouteTest extends TestCase
     }
 
     /**
-     * UT-203 の入力データ：不正な項目の一覧。
+     * UT-ROUTING-003 の入力データ：不正な項目の一覧。
      * 各要素は、メソッド、機能、500 の本文の順（期待される結果は例外）。
      *
      * @return array<string, array{string, string, string}>
