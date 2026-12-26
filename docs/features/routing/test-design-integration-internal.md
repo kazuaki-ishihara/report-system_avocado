@@ -1,9 +1,8 @@
 # テスト設計（結合）：経路（ルーティング）
 
-本書は、機能内の結合テスト IT-IN-201〜IT-IN-207 を記載する。区分の定義は仮案である。単体テストは [test-design-unit.md](test-design-unit.md) に記載する。機能間の結合テストは [test-design-integration-cross.md](test-design-integration-cross.md) に記載する（ID は IT-CR-301〜IT-CR-311）。
+本書は、機能内の結合テスト IT-IN-201〜IT-IN-207 を記載する。区分の定義は仮案である。単体テストは [test-design-unit.md](test-design-unit.md) に記載する。
 
 - 機能内の結合テスト：経路の部品（F-01〜F-09）だけで確認できるもの。振り分け先（report-register、session）の製品コードを経路の確認に使わない。
-- 機能間の結合テスト（test-design-integration-cross.md）：経路が振り分け先の機能と組み合わさって動くことを確認するもの。DB 接続の失敗時の文言、振り分けの成功などを含む。
 
 ## 共通の前提
 
@@ -154,3 +153,4 @@
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-26 | 初版作成（機能内の結合テスト IT-IN-201〜IT-IN-207。区分の基準、テストクラス名は仮案。機能間の結合テストは test-design-integration-cross.md） | kazuaki-ishihara |
+| 2 | 2026-12-26 | 機能間の結合テスト（test-design-integration-cross.md）への参照を削除（同ファイルを削除したため）。機能内の結合テストの記載は変更しない | kazuaki-ishihara |
