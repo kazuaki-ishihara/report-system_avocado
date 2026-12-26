@@ -159,19 +159,27 @@ class SessionService
     public function logout(?string $cookieValue, ?string $givenToken): bool
     {
         // 手順 1・2：Cookie が無い、または有効なセッションが無ければ、そのまま完了とする。
-        $session = $this->current($cookieValue);
-        if ($session === null) {
+        // 最終操作日時は更新しない（CSRF 確認の前に current を呼ばない）。
+        if ($cookieValue === null) {
             return true;
         }
 
-        // 手順 3：CSRF トークンが一致しなければ削除せず、false を返す（S-07）。
+        $found = $this->findValid($cookieValue);
+        if ($found === null) {
+            return true;
+        }
+
+        // 手順 3：CSRF トークンが一致しなければ、削除も最終操作日時の更新もせず false を返す（S-07）。
+        $session = [
+            'userId' => $found['row']['user_id'],
+            'csrfToken' => $found['row']['csrf_token'],
+        ];
         if (!$this->verifyCsrf($session, $givenToken)) {
             return false;
         }
 
-        // 手順 3（続き）：この Cookie の行のみを削除する（R-004）。
-        // $cookieValue は null ではない（null なら current が null を返している）。
-        $this->repository->delete($this->token->hash((string) $cookieValue));
+        // 手順 4：一致した場合のみ、この Cookie の行を削除する（R-004）。
+        $this->repository->delete($found['sessionHash']);
 
         return true;
     }

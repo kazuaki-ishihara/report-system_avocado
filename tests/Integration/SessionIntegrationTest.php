@@ -6,10 +6,12 @@ namespace Tests\Integration;
 
 use App\Database\Connection;
 use App\Session\SessionAlreadyActiveException;
+use App\Session\SessionController;
 use App\Session\SessionCookie;
 use App\Session\SessionRepository;
 use App\Session\SessionService;
 use App\Session\SessionToken;
+use App\Support\JsonResponse;
 use App\Support\JstClock;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -18,58 +20,46 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * 結合テスト：セッション（SessionService、SessionRepository、SessionCookie、SessionController、Connection、JsonResponse）
- * 設計：テスト設計（結合）IT-101 〜 IT-117
+ * 設計：テスト設計（結合）IT-101 〜 IT-117（機能内結合テスト設計 版 4）
  *
  * 方式：
  * - DB は、テストごとに作る一時ファイル（SQLite）を使う。Connection::open で schema.sql から作る。
  * - IT-101〜IT-105 は、PHP のクラスを直接呼ぶ。
- * - IT-106〜IT-117 は、組み込みサーバー（php -S）で public/ を起動し、HTTP で要求を送る。
- * - 組み込みサーバーには、環境変数 REPORT_DB_PATH で DB のパスを渡す（仮案。報告登録の結合テストと同じ名前）。
- * - Cookie の属性は、Set-Cookie ヘッダで確認する。
+ * - IT-106〜IT-117 は、SessionController の state と logout を直接呼ぶ（HTTP は使わない、組み込みサーバーは起動しない）。
+ *   応答は F-09 の戻り値（status、headers、body）で確認する。
+ * - Cookie の送信は、SessionCookie の送信処理（$sender）に記録する関数を渡して確認する。
+ *   IT-104 は SessionCookie::setValue、IT-109 と IT-114 は logout 内の expire の呼び出しを確認する。
  * - 最終操作日時を過去へずらす操作は、テストの前提として PDO で直接行う。
- * - テストの後、起動したサーバーのプロセスだけを停止する。
- *
- * 製品コード（App\Session の各クラス、public/api/index.php など）は、この工程ではまだ存在しない。
- * そのため、このテストは失敗する（期待どおりの失敗）。
+ * - 例外時のエラー出力（error_log）は、テスト用の一時ファイルへ向ける（IT-117）。
  *
  * 注意：IT-107 は「ちょうど60分」を秒まで合わせるため、秒の境界をまたぐと結果が変わる可能性がある。
  */
 final class SessionIntegrationTest extends TestCase
 {
-    private const DB_ENV_NAME = 'REPORT_DB_PATH';
     private const COOKIE_NAME = 'avocado_session';
     private const SESSION_MINUTES = 60;
 
     private const MSG_UNAUTHENTICATED = 'ログインしてください。';
     private const MSG_CSRF_MISMATCH = '操作を完了できませんでした。画面を再読み込みして、もう一度お試しください。';
-    private const MSG_ALREADY_ACTIVE = 'すでにログインしています。ログアウトしてから、再度ログインしてください。';
 
-    /** 1970-01-01 00:00:01 GMT（Unix 時刻 1）。ログアウト時の Cookie の有効期限 */
-    private const EXPIRED_AT_HEADER = 'Thu, 01 Jan 1970 00:00:01 GMT';
-
-    /** @var resource|null 組み込みサーバーのプロセス（proc_open の戻り値） */
-    private $server = null;
-
-    /** 組み込みサーバーの接続先ポート（startServer() で設定し、send() で使う） */
-    private int $port = 0;
-
-    /** @var string このテストで使う DB ファイルのパス（サーバーに REPORT_DB_PATH として渡す） */
-    private string $dbPath = '';
+    /** 製品コードの schema.sql（プロジェクト直下の database/ 配下） */
+    private const SCHEMA_PATH = __DIR__ . '/../../database/schema.sql';
 
     /** @var list<string> テスト後に削除する一時ファイル */
     private array $tempFiles = [];
 
+    /** 一時的に変更した error_log の設定（テスト後に元へ戻す） */
+    private ?string $previousErrorLog = null;
+
     /**
-     * 各テストの後始末。起動したサーバーだけを止め、一時ファイルを消す。
-     * 直接の Set-Cookie 確認で追加したヘッダも消す。
+     * 各テストの後始末。一時ファイルを消し、error_log の設定を元へ戻す。
      */
     protected function tearDown(): void
     {
-        if (is_resource($this->server)) {
-            proc_terminate($this->server);
-            proc_close($this->server);
+        if ($this->previousErrorLog !== null) {
+            ini_set('error_log', (string) $this->previousErrorLog);
+            $this->previousErrorLog = null;
         }
-        $this->server = null;
 
         foreach ($this->tempFiles as $file) {
             if (is_file($file)) {
@@ -78,7 +68,6 @@ final class SessionIntegrationTest extends TestCase
             }
         }
         $this->tempFiles = [];
-        header_remove();
     }
 
     // ------------------------------------------------------------------
@@ -178,10 +167,11 @@ final class SessionIntegrationTest extends TestCase
      * IT-104：ログイン時に発行される Cookie の属性が設計どおりになる。
      * 対応：2.（Cookie の属性）、Q-101、R-001、R-003、F-01、G-02
      * 前提条件：Cookie がない。sessions は空である。
-     * 操作手順：SessionService::create(2, null) を呼ぶ。戻り値の cookieValue を SessionCookie::setValue に渡し、出力された Set-Cookie ヘッダを取得する。
+     * 操作手順：SessionService::create(2, null) を呼ぶ。戻り値の cookieValue を、記録する送信関数を渡した
+     *           SessionCookie の setValue に渡す。記録された送信内容を確認する。
      * 期待される結果：
-     * - 名前は avocado_session、値は cookieValue（64 文字）である。
-     * - 属性に Path=/、HttpOnly、Secure、SameSite=Lax を含む。Expires と Max-Age を含まない。
+     * - 記録は1件で、名前は avocado_session、値は cookieValue（64 文字）である。
+     * - 属性に path=/、httponly、secure、samesite=Lax を含む。expires と max-age を含まない。
      * - sessions に 1 行追加されている。
      */
     public function testIT104LoginSetsCookieWithDesignedAttributes(): void
@@ -189,18 +179,20 @@ final class SessionIntegrationTest extends TestCase
         $pdo = Connection::open($this->newTempPath(), self::SCHEMA_PATH);
         $cookieValue = (string) $this->service($pdo)->create(2, null)['cookieValue'];
 
-        (new SessionCookie())->setValue($cookieValue);
-        $line = $this->findSetCookie(headers_list());
+        $calls = [];
+        (new SessionCookie(self::recordingSender($calls)))->setValue($cookieValue);
 
-        $this->assertNotNull($line, 'Set-Cookie ヘッダが出力されていない');
-        $this->assertSame(self::COOKIE_NAME . '=' . $cookieValue, $this->cookiePair($line));
-        $this->assertSame(64, strlen($cookieValue));
-        $this->assertMatchesRegularExpression('/;\s*path=\//i', $line);
-        $this->assertMatchesRegularExpression('/;\s*httponly/i', $line);
-        $this->assertMatchesRegularExpression('/;\s*secure/i', $line);
-        $this->assertMatchesRegularExpression('/;\s*samesite=lax/i', $line);
-        $this->assertDoesNotMatchRegularExpression('/;\s*expires=/i', $line);
-        $this->assertDoesNotMatchRegularExpression('/;\s*max-age=/i', $line);
+        $this->assertCount(1, $calls);
+        [$name, $value, $options] = $calls[0];
+        $this->assertSame(self::COOKIE_NAME, $name);
+        $this->assertSame($cookieValue, $value);
+        $this->assertSame(64, strlen($value));
+        $this->assertSame('/', $options['path'] ?? null);
+        $this->assertTrue($options['httponly'] ?? false);
+        $this->assertTrue($options['secure'] ?? false);
+        $this->assertSame('Lax', $options['samesite'] ?? null);
+        $this->assertArrayNotHasKey('expires', $options);
+        $this->assertArrayNotHasKey('max-age', $options);
         $this->assertSame(1, $this->countSessions($pdo));
     }
 
@@ -210,7 +202,7 @@ final class SessionIntegrationTest extends TestCase
      * 前提条件：SessionService::create(2, null) で作成したセッションがあり、その Cookie 値を持つ。
      * 操作手順：SessionService::create(3, 既存の Cookie 値) を呼ぶ。
      * 期待される結果：
-     * - SessionAlreadyActiveException が投げられ、メッセージは「すでにログインしています。ログアウトしてから、再度ログインしてください。」である。
+     * - SessionAlreadyActiveException が投げられる。409 の本文（「すでにログインしています。…」）は F-06 が作るため、このテストでは確認しない。
      * - sessions は 1 行のままで、user_id は 2 である。
      */
     public function testIT105LoginWhileActiveIsRejectedAndSessionUnchanged(): void
@@ -219,14 +211,16 @@ final class SessionIntegrationTest extends TestCase
         $service = $this->service($pdo);
         $cookieValue = (string) $service->create(2, null)['cookieValue'];
 
-        $this->expectException(SessionAlreadyActiveException::class);
-        $this->expectExceptionMessage(self::MSG_ALREADY_ACTIVE);
+        $thrown = null;
         try {
             $service->create(3, $cookieValue);
-        } finally {
-            $this->assertSame(1, $this->countSessions($pdo));
-            $this->assertSame('2', (string) $this->fetchValue($pdo, 'SELECT user_id FROM sessions'));
+        } catch (SessionAlreadyActiveException $e) {
+            $thrown = $e;
         }
+
+        $this->assertInstanceOf(SessionAlreadyActiveException::class, $thrown);
+        $this->assertSame(1, $this->countSessions($pdo));
+        $this->assertSame('2', (string) $this->fetchValue($pdo, 'SELECT user_id FROM sessions'));
     }
 
     // ------------------------------------------------------------------
@@ -234,28 +228,29 @@ final class SessionIntegrationTest extends TestCase
     // ------------------------------------------------------------------
 
     /**
-     * IT-106：GET /api/session で、ログイン状態と CSRF トークンを返し、最終操作日時を延長する。
+     * IT-106：状態の確認で、ログイン状態と CSRF トークンを返し、最終操作日時を延長する。
      * 対応：P-05、P-01（手順 4〜6）、T-01、T-04、A-4、R-005、5.（200）
      * 前提条件：ログイン済み（IT-104 と同じ方法で作成）。last_operated_at は現在時刻の 10 分前に直接設定する。
-     * 操作手順：GET /api/session を Cookie 付きで送る。続けて、同じ Cookie でもう一度送る。
+     * 操作手順：SessionController::state に Cookie 値を渡して呼ぶ。続けて、同じ Cookie 値でもう一度呼ぶ。
      * 期待される結果：
-     * - 200 を返し、本文は user_id = 2、csrf_token（64 文字）を含む。
+     * - status は 200 で、body は user_id = 2、csrf_token（64 文字）を含む。
      * - sessions の last_operated_at が現在時刻に更新されている。
-     * - 同じ Cookie でもう一度送っても 200 を返す。
+     * - 同じ Cookie 値でもう一度呼んでも status は 200 である。
      */
     public function testIT106StateCheckReturnsUserAndExtendsLastOperated(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
         $this->setLastOperated($path, $cookie, $this->jstAt('-10 minutes'));
-        $this->startServer($path);
+        $calls = [];
+        $controller = $this->controllerAt($path, $calls);
 
         $before = $this->jstAt('now');
-        [$status, $body] = $this->send('GET', '/api/session', $this->cookieHeader($cookie));
+        $result = $controller->state($cookie);
         $after = $this->jstAt('now');
 
-        $this->assertSame(200, $status);
-        $json = $this->decode($body);
+        $this->assertSame(200, $result['status']);
+        $json = $this->decode($result['body']);
         $this->assertSame(2, $json['user_id'] ?? null);
         $this->assertSame(64, strlen((string) ($json['csrf_token'] ?? '')));
 
@@ -263,36 +258,35 @@ final class SessionIntegrationTest extends TestCase
         $this->assertGreaterThanOrEqual($before, $stored);
         $this->assertLessThanOrEqual($after, $stored);
 
-        [$status2] = $this->send('GET', '/api/session', $this->cookieHeader($cookie));
-        $this->assertSame(200, $status2);
+        $this->assertSame(200, $controller->state($cookie)['status']);
     }
 
     /**
      * IT-107：最終操作日時からちょうど 60 分経過している場合は、まだ有効である。
      * 対応：P-01（手順 3）、R-007、Q-006、S-05
      * 前提条件：ログイン済み。last_operated_at を現在時刻の 60 分前（秒まで一致）に直接設定する。
-     * 操作手順：GET /api/session を Cookie 付きで送る。
-     * 期待される結果：200 を返す。
+     * 操作手順：SessionController::state に Cookie 値を渡して呼ぶ。
+     * 期待される結果：status は 200 である。
      */
     public function testIT107ExactlySixtyMinutesIsStillValid(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
         $this->setLastOperated($path, $cookie, $this->jstAt('-' . self::SESSION_MINUTES . ' minutes'));
-        $this->startServer($path);
+        $calls = [];
 
-        [$status] = $this->send('GET', '/api/session', $this->cookieHeader($cookie));
+        $result = $this->controllerAt($path, $calls)->state($cookie);
 
-        $this->assertSame(200, $status);
+        $this->assertSame(200, $result['status']);
     }
 
     /**
      * IT-108：最終操作日時から 60 分 1 秒を超えていると、期限切れとして扱われる。
      * 対応：P-01（手順 3）、R-007、A-6、S-06、5.（401）
      * 前提条件：ログイン済み。last_operated_at を現在時刻の 60 分 1 秒前に直接設定する。
-     * 操作手順：GET /api/session を Cookie 付きで送る。
+     * 操作手順：SessionController::state に Cookie 値を渡して呼ぶ。
      * 期待される結果：
-     * - 401 を返し、本文の message は「ログインしてください。」である。
+     * - status は 401 で、body の message は「ログインしてください。」である。
      * - sessions から該当する行が削除されている。
      */
     public function testIT108SixtyMinutesOneSecondIsExpired(): void
@@ -300,31 +294,31 @@ final class SessionIntegrationTest extends TestCase
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
         $this->setLastOperated($path, $cookie, $this->jstAt('-' . self::SESSION_MINUTES . ' minutes -1 seconds'));
-        $this->startServer($path);
+        $calls = [];
 
-        [$status, $body] = $this->send('GET', '/api/session', $this->cookieHeader($cookie));
+        $result = $this->controllerAt($path, $calls)->state($cookie);
 
-        $this->assertSame(401, $status);
-        $this->assertSame(self::MSG_UNAUTHENTICATED, $this->decode($body)['message'] ?? null);
+        $this->assertSame(401, $result['status']);
+        $this->assertSame(self::MSG_UNAUTHENTICATED, $this->decode($result['body'])['message'] ?? null);
         $this->assertSame(0, $this->countSessionsAt($path));
     }
 
     /**
-     * IT-116：Cookie を付けずに GET /api/session を送ると、401 になる（CSRF の照合は行わない）。
+     * IT-116：Cookie なしで状態を確認すると、401 になる（CSRF の照合は行わない）。
      * 対応：P-05（手順 1）、P-01（手順 1）、5.（401）、K-04
      * 前提条件：sessions は空である。
-     * 操作手順：Cookie なしで GET /api/session を送る。
-     * 期待される結果：401 を返し、本文の message は「ログインしてください。」である。
+     * 操作手順：SessionController::state に null（Cookie なし）を渡して呼ぶ。
+     * 期待される結果：status は 401 で、body の message は「ログインしてください。」である。
      */
     public function testIT116StateCheckWithoutCookieReturns401(): void
     {
         $path = $this->createDbFile();
-        $this->startServer($path);
+        $calls = [];
 
-        [$status, $body] = $this->send('GET', '/api/session');
+        $result = $this->controllerAt($path, $calls)->state(null);
 
-        $this->assertSame(401, $status);
-        $this->assertSame(self::MSG_UNAUTHENTICATED, $this->decode($body)['message'] ?? null);
+        $this->assertSame(401, $result['status']);
+        $this->assertSame(self::MSG_UNAUTHENTICATED, $this->decode($result['body'])['message'] ?? null);
     }
 
     // ------------------------------------------------------------------
@@ -335,38 +329,39 @@ final class SessionIntegrationTest extends TestCase
      * IT-109：CSRF トークンが一致するログアウトは、セッションを削除し、Cookie を失効させる。
      * 対応：P-04、P-03、K-02、K-01、T-02
      * 前提条件：ログイン済み。csrf_token を取得している。
-     * 操作手順：POST /api/session/logout を Cookie 付きで、ヘッダ X-CSRF-Token に csrf_token を付けて送る。
+     * 操作手順：SessionController::logout に Cookie 値と csrf_token（トークンの値）を渡して呼ぶ。
      * 期待される結果：
-     * - 200 を返し、本文は {} である。
+     * - status は 200 で、body は {} である。
      * - sessions から該当する行が削除されている。
-     * - Set-Cookie で avocado_session の値が空、有効期限が Unix 時刻 1 である。
+     * - 記録された送信内容は、名前 avocado_session、値は空、expires が 1（Unix 時刻 1）である。
      */
     public function testIT109LogoutWithMatchingCsrfDeletesSessionAndExpiresCookie(): void
     {
         $path = $this->newTempPath();
         [$cookie, $csrf] = $this->loggedInCookie($path, 2);
-        $this->startServer($path);
+        $calls = [];
 
-        [$status, $body, $headers] = $this->send('POST', '/api/session/logout', $this->cookieHeader($cookie) + ['X-CSRF-Token' => $csrf]);
+        $result = $this->controllerAt($path, $calls)->logout($cookie, $csrf);
 
-        $this->assertSame(200, $status);
-        $this->assertSame([], $this->decode($body));
+        $this->assertSame(200, $result['status']);
+        $this->assertSame('{}', $result['body']);
         $this->assertSame(0, $this->countSessionsAt($path));
-        $line = $this->findSetCookie($headers);
-        $this->assertNotNull($line, 'Set-Cookie ヘッダが出力されていない');
-        $this->assertSame(self::COOKIE_NAME . '=', $this->cookiePair($line));
-        $this->assertStringContainsString(self::EXPIRED_AT_HEADER, $line);
+        $this->assertCount(1, $calls);
+        [$name, $value, $options] = $calls[0];
+        $this->assertSame(self::COOKIE_NAME, $name);
+        $this->assertSame('', $value);
+        $this->assertSame(1, $options['expires'] ?? null);
     }
 
     /**
      * IT-110：CSRF トークンが一致しないログアウトは、403 になり、セッションも Cookie も変わらない。
      * 対応：P-03、K-01、S-07、S-08、5.（403）
      * 前提条件：ログイン済み。
-     * 操作手順：POST /api/session/logout を Cookie 付きで、X-CSRF-Token に誤った値を付けて送る。
+     * 操作手順：SessionController::logout に Cookie 値と、誤った csrf_token（64 文字の 0）を渡して呼ぶ。
      * 期待される結果：
-     * - 403 を返し、本文の message は「操作を完了できませんでした。画面を再読み込みして、もう一度お試しください。」である。
+     * - status は 403 で、body の message は「操作を完了できませんでした。画面を再読み込みして、もう一度お試しください。」である。
      * - sessions の行は削除されず、last_operated_at も変わらない。
-     * - Cookie の失効（Set-Cookie）は行わない。
+     * - Cookie の失効（送信の記録）は行わない。
      */
     public function testIT110LogoutWithWrongCsrfReturns403AndKeepsSession(): void
     {
@@ -374,46 +369,47 @@ final class SessionIntegrationTest extends TestCase
         [$cookie] = $this->loggedInCookie($path, 2);
         $lastOperated = $this->jstAt('-5 minutes');
         $this->setLastOperated($path, $cookie, $lastOperated);
-        $this->startServer($path);
+        $calls = [];
 
-        [$status, $body, $headers] = $this->send('POST', '/api/session/logout', $this->cookieHeader($cookie) + ['X-CSRF-Token' => str_repeat('0', 64)]);
+        $result = $this->controllerAt($path, $calls)->logout($cookie, str_repeat('0', 64));
 
-        $this->assertSame(403, $status);
-        $this->assertSame(self::MSG_CSRF_MISMATCH, $this->decode($body)['message'] ?? null);
+        $this->assertSame(403, $result['status']);
+        $this->assertSame(self::MSG_CSRF_MISMATCH, $this->decode($result['body'])['message'] ?? null);
         $this->assertSame(1, $this->countSessionsAt($path));
         $this->assertSame($lastOperated, $this->lastOperatedOf($path, $cookie));
-        $this->assertNull($this->findSetCookie($headers), 'CSRF 不一致では Cookie を失効させない');
+        $this->assertSame([], $calls, 'CSRF 不一致では Cookie を失効させない');
     }
 
     /**
-     * IT-111：X-CSRF-Token ヘッダがないログアウトは、IT-110 と同じく 403 になる。
+     * IT-111：csrf_token がないログアウトは、IT-110 と同じく 403 になる。
      * 対応：P-03（手順 1）、K-01、5.（403）
      * 前提条件：ログイン済み。
-     * 操作手順：POST /api/session/logout を Cookie 付き、X-CSRF-Token なしで送る。
-     * 期待される結果：403 を返し、本文の message は CSRF 不一致と同じである。行は残り、Cookie は失効しない。
+     * 操作手順：SessionController::logout に Cookie 値と null（csrf_token なし）を渡して呼ぶ。
+     * 期待される結果：status は 403 で、body の message は CSRF 不一致と同じである。行は残り、Cookie は失効しない。
      */
     public function testIT111LogoutWithoutCsrfHeaderReturns403(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
-        $this->startServer($path);
+        $calls = [];
 
-        [$status, $body, $headers] = $this->send('POST', '/api/session/logout', $this->cookieHeader($cookie));
+        $result = $this->controllerAt($path, $calls)->logout($cookie, null);
 
-        $this->assertSame(403, $status);
-        $this->assertSame(self::MSG_CSRF_MISMATCH, $this->decode($body)['message'] ?? null);
+        $this->assertSame(403, $result['status']);
+        $this->assertSame(self::MSG_CSRF_MISMATCH, $this->decode($result['body'])['message'] ?? null);
         $this->assertSame(1, $this->countSessionsAt($path));
-        $this->assertNull($this->findSetCookie($headers), 'CSRF 不一致では Cookie を失効させない');
+        $this->assertSame([], $calls, 'CSRF 不一致では Cookie を失効させない');
     }
 
     /**
      * IT-112：ログアウトは、そのセッションだけを削除し、同じ利用者の別のセッションは残す。
      * 対応：P-04、R-004、T-02
      * 前提条件：利用者 2 のセッション A と、利用者 2 のセッション B（別の Cookie 値）の 2 つがある。
-     * 操作手順：セッション A の Cookie と csrf_token で POST /api/session/logout を送る。その後、セッション B の Cookie で GET /api/session を送る。
+     * 操作手順：セッション A の Cookie 値と csrf_token で SessionController::logout を呼ぶ。
+     *           その後、セッション B の Cookie 値で SessionController::state を呼ぶ。
      * 期待される結果：
-     * - 1 つ目は 200 を返す。A の行は削除され、B の行は残っている。
-     * - 2 つ目は 200 を返し、B の csrf_token は変わらない。
+     * - 1 つ目の status は 200 である。A の行は削除され、B の行は残っている。
+     * - 2 つ目の status は 200 で、B の csrf_token は変わらない。
      */
     public function testIT112LogoutDeletesOnlyThatSession(): void
     {
@@ -424,35 +420,36 @@ final class SessionIntegrationTest extends TestCase
         $cookieB = (string) $service->create(2, null)['cookieValue'];
         $csrfA = $this->csrfOf($path, $cookieA);
         $csrfB = $this->csrfOf($path, $cookieB);
-        $this->startServer($path);
+        $calls = [];
+        $controller = $this->controllerAt($path, $calls);
 
-        [$status] = $this->send('POST', '/api/session/logout', $this->cookieHeader($cookieA) + ['X-CSRF-Token' => $csrfA]);
-        $this->assertSame(200, $status);
+        $logout = $controller->logout($cookieA, $csrfA);
+        $this->assertSame(200, $logout['status']);
         $this->assertSame(1, $this->countSessionsAt($path));
         $this->assertSame(hash('sha256', $cookieB), $this->fetchValueAt($path, 'SELECT session_hash FROM sessions'));
 
-        [$status2, $body2] = $this->send('GET', '/api/session', $this->cookieHeader($cookieB));
-        $this->assertSame(200, $status2);
-        $this->assertSame($csrfB, $this->decode($body2)['csrf_token'] ?? null);
+        $state = $controller->state($cookieB);
+        $this->assertSame(200, $state['status']);
+        $this->assertSame($csrfB, $this->decode($state['body'])['csrf_token'] ?? null);
     }
 
     /**
      * IT-113：Cookie がないログアウトは、200 を返し、他のセッションを削除しない。
      * 対応：P-04（手順 1）、R-004
      * 前提条件：sessions に、別の Cookie 値の有効なセッションが 1 行ある。
-     * 操作手順：Cookie なしで POST /api/session/logout を送る。
-     * 期待される結果：200 を返す。sessions の行数は変わらない。
+     * 操作手順：SessionController::logout に null（Cookie なし）と null を渡して呼ぶ。
+     * 期待される結果：status は 200 である。sessions の行数は変わらない。
      */
     public function testIT113LogoutWithoutCookieKeepsOtherSessions(): void
     {
         $path = $this->newTempPath();
         $pdo = Connection::open($path, self::SCHEMA_PATH);
         $this->service($pdo)->create(2, null);
-        $this->startServer($path);
+        $calls = [];
 
-        [$status] = $this->send('POST', '/api/session/logout');
+        $result = $this->controllerAt($path, $calls)->logout(null, null);
 
-        $this->assertSame(200, $status);
+        $this->assertSame(200, $result['status']);
         $this->assertSame(1, $this->countSessionsAt($path));
     }
 
@@ -460,47 +457,48 @@ final class SessionIntegrationTest extends TestCase
      * IT-114：期限切れの Cookie でのログアウトは、CSRF を照合せず、200 を返して Cookie を失効させる。
      * 対応：P-04（手順 2）
      * 前提条件：ログイン済み。last_operated_at を 60 分 1 秒前に直接設定する。
-     * 操作手順：X-CSRF-Token を付けず、期限切れの Cookie で POST /api/session/logout を送る。
+     * 操作手順：csrf_token を渡さず（null）、期限切れの Cookie 値で SessionController::logout を呼ぶ。
      * 期待される結果：
-     * - 200 を返す。
-     * - Set-Cookie で Cookie が失効する（値が空、有効期限が Unix 時刻 1）。
-     * - CSRF の照合を行わない（ヘッダなしでも 403 にならない）。
+     * - status は 200 である。
+     * - 記録された送信内容は、名前 avocado_session、値は空、expires が 1（Unix 時刻 1）である。
+     * - CSRF の照合を行わない（csrf_token なしでも 403 にならない）。
      */
     public function testIT114LogoutWithExpiredCookieSkipsCsrfAndExpiresCookie(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
         $this->setLastOperated($path, $cookie, $this->jstAt('-' . self::SESSION_MINUTES . ' minutes -1 seconds'));
-        $this->startServer($path);
+        $calls = [];
 
-        [$status, , $headers] = $this->send('POST', '/api/session/logout', $this->cookieHeader($cookie));
+        $result = $this->controllerAt($path, $calls)->logout($cookie, null);
 
-        $this->assertSame(200, $status);
-        $line = $this->findSetCookie($headers);
-        $this->assertNotNull($line, 'Set-Cookie ヘッダが出力されていない');
-        $this->assertSame(self::COOKIE_NAME . '=', $this->cookiePair($line));
-        $this->assertStringContainsString(self::EXPIRED_AT_HEADER, $line);
+        $this->assertSame(200, $result['status']);
+        $this->assertCount(1, $calls);
+        [$name, $value, $options] = $calls[0];
+        $this->assertSame(self::COOKIE_NAME, $name);
+        $this->assertSame('', $value);
+        $this->assertSame(1, $options['expires'] ?? null);
     }
 
     /**
-     * IT-115：ログアウト後に、ログアウト前の Cookie を使うと 401 になる。
+     * IT-115：ログアウト後に、ログアウト前の Cookie 値を使うと 401 になる。
      * 対応：P-04（手順 2、3）、P-01（手順 2）、R-004
      * 前提条件：IT-109 と同じ操作（CSRF 一致のログアウト）を行った後である。
-     * 操作手順：ログアウト前の Cookie で GET /api/session を送る。
-     * 期待される結果：401 を返す（行は削除済み）。
+     * 操作手順：ログアウト前の Cookie 値で SessionController::state を呼ぶ。
+     * 期待される結果：status は 401 である（行は削除済み）。
      */
     public function testIT115SameCookieAfterLogoutReturns401(): void
     {
         $path = $this->newTempPath();
         [$cookie, $csrf] = $this->loggedInCookie($path, 2);
-        $this->startServer($path);
-        [$logoutStatus] = $this->send('POST', '/api/session/logout', $this->cookieHeader($cookie) + ['X-CSRF-Token' => $csrf]);
-        $this->assertSame(200, $logoutStatus);
+        $calls = [];
+        $controller = $this->controllerAt($path, $calls);
+        $this->assertSame(200, $controller->logout($cookie, $csrf)['status']);
 
-        [$status, $body] = $this->send('GET', '/api/session', $this->cookieHeader($cookie));
+        $result = $controller->state($cookie);
 
-        $this->assertSame(401, $status);
-        $this->assertSame(self::MSG_UNAUTHENTICATED, $this->decode($body)['message'] ?? null);
+        $this->assertSame(401, $result['status']);
+        $this->assertSame(self::MSG_UNAUTHENTICATED, $this->decode($result['body'])['message'] ?? null);
     }
 
     // ------------------------------------------------------------------
@@ -511,27 +509,31 @@ final class SessionIntegrationTest extends TestCase
      * IT-117：予期しない例外が起きると、500 を返し、詳細は本文に出さず、error_log に記録する。
      * 対応：T-03、3.8
      * 前提条件：ログイン済みの Cookie を作成してから、sessions テーブルを削除する（DB 障害を再現する）。
-     * 操作手順：GET /api/session を Cookie 付きで送る。サーバーのエラー出力はテスト用のファイルに残す。
+     *           error_log の出力先は、テスト用の一時ファイルに変更する（テスト後に元へ戻す）。
+     * 操作手順：SessionController::state に Cookie 値を渡して呼ぶ。
      * 期待される結果：
-     * - 500 を返す。
-     * - 本文に SQL 文、SQLSTATE、スタックトレースを含まない。
-     * - エラー出力（error_log）に内容（sessions を参照できない旨）が記録されている。
+     * - status は 500 である。
+     * - body に SQL 文、SQLSTATE、スタックトレース（Stack trace）、sessions を含まない。
+     * - error_log の出力先ファイルに内容（sessions を参照できない旨）が記録されている。
      */
     public function testIT117UnexpectedExceptionReturns500WithoutDetailsAndLogsError(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
-        $pdo = new PDO('sqlite:' . $path);
+        $pdo = Connection::open($path, self::SCHEMA_PATH);
         $pdo->exec('DROP TABLE sessions');
+
         $logPath = $this->newTempPath();
-        $this->startServer($path, $logPath);
+        $this->redirectErrorLog($logPath);
+        $calls = [];
+        $controller = new SessionController($this->service($pdo), new SessionCookie(self::recordingSender($calls)), new JsonResponse());
 
-        [$status, $body] = $this->send('GET', '/api/session', $this->cookieHeader($cookie));
+        $result = $controller->state($cookie);
 
-        $this->assertSame(500, $status);
-        $this->assertStringNotContainsString('SQLSTATE', $body);
-        $this->assertStringNotContainsString('sessions', $body);
-        $this->assertStringNotContainsString('Stack trace', $body);
+        $this->assertSame(500, $result['status']);
+        $this->assertStringNotContainsString('SQLSTATE', $result['body']);
+        $this->assertStringNotContainsString('sessions', $result['body']);
+        $this->assertStringNotContainsString('Stack trace', $result['body']);
         $log = (string) file_get_contents($logPath);
         $this->assertStringContainsString('sessions', $log, 'error_log に内容が記録されていない');
     }
@@ -539,9 +541,6 @@ final class SessionIntegrationTest extends TestCase
     // ------------------------------------------------------------------
     // 補助メソッド
     // ------------------------------------------------------------------
-
-    /** 製品コードの schema.sql（プロジェクト直下の database/ 配下） */
-    private const SCHEMA_PATH = __DIR__ . '/../../database/schema.sql';
 
     /**
      * 存在しない一時ファイルのパスを作る（テスト後に削除する）。
@@ -554,7 +553,6 @@ final class SessionIntegrationTest extends TestCase
         // 空のファイルのままにすると、テストごとの DB 初期化の前提が崩れるため削除する
         unlink($path);
         $this->tempFiles[] = $path;
-        $this->dbPath = $path;
 
         return $path;
     }
@@ -582,6 +580,42 @@ final class SessionIntegrationTest extends TestCase
         $cookie = (string) $this->service($pdo)->create($userId, null)['cookieValue'];
 
         return [$cookie, $this->csrfOf($path, $cookie)];
+    }
+
+    /**
+     * 指定の DB に対する SessionController を組み立てる。Cookie の送信内容は $calls に記録する。
+     *
+     * @param list<array{0: string, 1: string, 2: array<string, mixed>}> $calls
+     */
+    private function controllerAt(string $path, array &$calls): SessionController
+    {
+        $pdo = Connection::open($path, self::SCHEMA_PATH);
+
+        return new SessionController($this->service($pdo), new SessionCookie(self::recordingSender($calls)), new JsonResponse());
+    }
+
+    /**
+     * SessionCookie の送信処理として使う関数。呼ばれた内容（名前、値、属性）を $calls に記録する。
+     *
+     * @param list<array{0: string, 1: string, 2: array<string, mixed>}> $calls
+     */
+    private static function recordingSender(array &$calls): callable
+    {
+        return function (string $name, string $value, array $options = []) use (&$calls): bool {
+            $calls[] = [$name, $value, $options];
+
+            return true;
+        };
+    }
+
+    /**
+     * error_log の出力先を、指定のファイルへ変える（テスト後に tearDown で元へ戻す）。
+     */
+    private function redirectErrorLog(string $logPath): void
+    {
+        $previous = ini_get('error_log');
+        $this->previousErrorLog = $previous === false ? '' : $previous;
+        ini_set('error_log', $logPath);
     }
 
     /** SessionService を、テストの DB 接続から組み立てる。 */
@@ -663,40 +697,6 @@ final class SessionIntegrationTest extends TestCase
         return $list;
     }
 
-    /** Set-Cookie の行から、「名前=値」の部分を取り出す。 */
-    private function cookiePair(string $line): string
-    {
-        $rest = substr($line, strlen('Set-Cookie: '));
-
-        return explode(';', $rest, 2)[0];
-    }
-
-    /**
-     * ヘッダ行の一覧から、avocado_session の Set-Cookie 行を探す。見つからなければ null。
-     *
-     * @param list<string> $lines
-     */
-    private function findSetCookie(array $lines): ?string
-    {
-        foreach ($lines as $line) {
-            if (stripos($line, 'Set-Cookie: ' . self::COOKIE_NAME . '=') === 0) {
-                return $line;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Cookie 付きのリクエストヘッダを作る。
-     *
-     * @return array<string, string>
-     */
-    private function cookieHeader(string $cookie): array
-    {
-        return ['Cookie' => self::COOKIE_NAME . '=' . $cookie];
-    }
-
     /**
      * 現在の日本時間から、指定の相対時刻を「YYYY-MM-DD HH:MM:SS」で返す（例：'-10 minutes'）。
      */
@@ -708,105 +708,6 @@ final class SessionIntegrationTest extends TestCase
         }
 
         return $base->format('Y-m-d H:i:s');
-    }
-
-    /**
-     * 組み込みサーバー（php -S）を、public/ を公開する形で起動し、応答できるまで待つ。
-     * 環境変数 REPORT_DB_PATH に $dbPath を渡す。$logPath があれば、サーバーのエラー出力をそのファイルに残す。
-     */
-    private function startServer(string $dbPath, ?string $logPath = null): void
-    {
-        $this->dbPath = $dbPath;
-        $port = $this->freePort();
-        // このファイル（tests/Integration）から2つ上がプロジェクト直下
-        $root = dirname(__DIR__, 2);
-
-        $env = getenv();
-        $env[self::DB_ENV_NAME] = $dbPath;
-
-        $this->server = proc_open(
-            [PHP_BINARY, '-S', '127.0.0.1:' . $port, '-t', $root . '/public'],
-            [
-                0 => ['file', '/dev/null', 'r'],
-                1 => ['file', '/dev/null', 'w'],
-                2 => ['file', $logPath ?? '/dev/null', 'w'],
-            ],
-            $pipes,
-            $root,
-            $env
-        );
-        $this->assertIsResource($this->server, '組み込みサーバーを起動できない');
-
-        $this->port = $port;
-        $deadline = microtime(true) + 5.0;
-        while (microtime(true) < $deadline) {
-            $socket = @fsockopen('127.0.0.1', $port, $errno, $errstr, 0.2);
-            if ($socket !== false) {
-                fclose($socket);
-
-                return;
-            }
-            usleep(50000);
-        }
-        $this->fail('組み込みサーバーが応答しない（public/ や製品コードが未作成の可能性）');
-    }
-
-    /** 空いているポート番号を1つ返す（127.0.0.1 の port 0 で割り当てさせる）。 */
-    private function freePort(): int
-    {
-        $socket = stream_socket_server('tcp://127.0.0.1:0');
-        $this->assertIsResource($socket);
-        $name = stream_socket_get_name($socket, false);
-        fclose($socket);
-        $this->assertIsString($name);
-
-        return (int) substr($name, strrpos($name, ':') + 1);
-    }
-
-    /**
-     * HTTP で要求を送り、[ステータス, 本文, 応答ヘッダの一覧] を返す。
-     * 4xx や 5xx も例外にせず結果として返す。接続自体に失敗した場合は、テストを失敗にする。
-     *
-     * @param array<string, string> $headers 追加する要求ヘッダ（例：Cookie、X-CSRF-Token）
-     * @param array<string, mixed>|null $json 本文（JSON で送る）
-     * @return array{0: int, 1: string, 2: list<string>}
-     */
-    private function send(string $method, string $path, array $headers = [], ?array $json = null): array
-    {
-        $header = "Accept: application/json\r\n";
-        foreach ($headers as $name => $value) {
-            $header .= $name . ': ' . $value . "\r\n";
-        }
-        $options = [
-            'http' => [
-                'method' => $method,
-                'header' => $header,
-                'timeout' => 5,
-                'ignore_errors' => true,
-            ],
-        ];
-        if ($json !== null) {
-            $options['http']['header'] .= "Content-Type: application/json\r\n";
-            $options['http']['content'] = json_encode($json, JSON_UNESCAPED_UNICODE);
-        }
-
-        $body = @file_get_contents(
-            'http://127.0.0.1:' . $this->port . $path,
-            false,
-            stream_context_create($options)
-        );
-        $this->assertIsString($body, $method . ' ' . $path . ' に応答がない');
-
-        // file_get_contents() が設定する $http_response_header から、ステータス行と Set-Cookie を得る
-        $responseHeaders = $http_response_header;
-        $status = 0;
-        foreach ($responseHeaders as $line) {
-            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $m) === 1) {
-                $status = (int) $m[1];
-            }
-        }
-
-        return [$status, $body, $responseHeaders];
     }
 
     /**
