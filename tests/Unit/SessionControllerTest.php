@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * セッション機能の応答処理（F-06 SessionController）の単体テスト。
  *
- * 設計：docs/features/session/test-design-unit.md（UT-118）
+ * 設計：docs/features/session/test-design-unit.md（UT-SESSION-018）
  * 方式：SessionService と SessionCookie は差し替え（テストダブル）で置き換える。DB には接続しない。
  *       JsonResponse は実物を使い、戻り値の配列（status、body）を確認する。
  *       F-06 は出力を行わないため、出力の取得は行わない。
@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 final class SessionControllerTest extends TestCase
 {
     /**
-     * UT-118：状態の確認 API の応答を返す。
+     * UT-SESSION-018：状態の確認 API の応答を返す。
      * 対応：P-05、S-09、K-04、5.（応答）、F-06、F-09、T-01、T-06
      *
      * 前提条件：SessionService の current をテストダブルで置き換える。
@@ -70,7 +70,7 @@ final class SessionControllerTest extends TestCase
     }
 
     /**
-     * UT-119：ログアウトの成功は 200 を返し、Cookie を失効させる。
+     * UT-SESSION-019：ログアウトの成功は 200 を返し、Cookie を失効させる。
      * 対応：P-04、S-07、F-06、F-09、T-06、T-07
      *
      * 前提条件：SessionService の logout は true を返す。SessionCookie の expire は呼ばれる想定にする。
@@ -100,7 +100,7 @@ final class SessionControllerTest extends TestCase
     }
 
     /**
-     * UT-120：CSRF トークンが一致しないログアウトは 403 を返し、Cookie を失効させない。
+     * UT-SESSION-020：CSRF トークンが一致しないログアウトは 403 を返し、Cookie を失効させない。
      * 対応：P-04（K-02）、S-07、S-08、5.（応答）、F-06、F-09、T-06
      *
      * 前提条件：SessionService の logout は false を返す（CSRF 不一致）。SessionCookie の expire は呼ばれない想定にする。
@@ -133,7 +133,7 @@ final class SessionControllerTest extends TestCase
     }
 
     /**
-     * UT-121：ログアウトで予期しない例外が起きたら 500 を返し、Cookie を失効させない。
+     * UT-SESSION-021：ログアウトで予期しない例外が起きたら 500 を返し、Cookie を失効させない。
      * 対応：P-04、F-06、F-09、T-06
      *
      * 前提条件：SessionService の logout は RuntimeException を投げる。SessionCookie の expire は呼ばれない想定にする。
