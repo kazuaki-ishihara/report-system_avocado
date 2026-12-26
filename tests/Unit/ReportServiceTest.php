@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 final class ReportServiceTest extends TestCase
 {
     /**
-     * UT-007：ページ番号の解釈。省略、数値でない、1未満は1とする。
+     * UT-REPORT_REGISTER-007：ページ番号の解釈。省略、数値でない、1未満は1とする。
      * 対応：P-02 手順1、K-08、F-05
      *
      * 前提条件：ページ番号として、省略（null）、「abc」、「0」、「-1」、「2」を用いる。
@@ -46,7 +46,7 @@ final class ReportServiceTest extends TestCase
     }
 
     /**
-     * UT-008：総件数から総ページ数を求める（1ページ20件）。
+     * UT-REPORT_REGISTER-008：総件数から総ページ数を求める（1ページ20件）。
      * 対応：P-02 手順3、F-05
      *
      * 前提条件：総件数として、0、1、20、21、40、41を用いる。
@@ -67,7 +67,7 @@ final class ReportServiceTest extends TestCase
     }
 
     /**
-     * UT-009：要求ページが総ページ数を超える場合は最後のページ、総ページ数が0なら1とする。
+     * UT-REPORT_REGISTER-009：要求ページが総ページ数を超える場合は最後のページ、総ページ数が0なら1とする。
      * 対応：P-02 手順4、K-08、F-05
      *
      * 前提条件：(a) 総ページ数3、要求ページ7。(b) 総ページ数0、要求ページ2。
