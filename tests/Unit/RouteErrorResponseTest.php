@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * 単体テスト：経路のエラー応答（F-09）
- * 設計：テスト設計 単体（UT-217〜UT-221）
+ * 設計：テスト設計 単体（UT-ROUTING-017〜UT-ROUTING-021）
  *
  * 応答は F-11（JsonResponse）の形式（status、headers、body）で確認し、body は JSON として解析して比較する。
  */
@@ -20,7 +20,7 @@ final class RouteErrorResponseTest extends TestCase
     private const CONTENT_TYPE = 'application/json; charset=UTF-8';
 
     /**
-     * UT-217：404 の応答。
+     * UT-ROUTING-017：404 の応答。
      * 対応：F-09、P-02（404）、B-3、R-003、R-007
      *
      * 前提条件：なし。
@@ -45,7 +45,7 @@ final class RouteErrorResponseTest extends TestCase
     }
 
     /**
-     * UT-218：405 の応答。
+     * UT-ROUTING-018：405 の応答。
      * 対応：F-09、P-02（405）、B-3、R-004、R-007
      *
      * 前提条件：なし。
@@ -70,7 +70,7 @@ final class RouteErrorResponseTest extends TestCase
     }
 
     /**
-     * UT-219：DB 接続失敗の応答は経路の文言を返す。
+     * UT-ROUTING-019：DB 接続失敗の応答は経路の文言を返す。
      * 対応：F-09、P-05、2.3、B-6、R-007
      *
      * 前提条件：経路は `/api/session/logout`、`POST`、`session`、500 の本文「ログアウトできませんでした。時間をおいて再度お試しください。」とする。
@@ -96,7 +96,7 @@ final class RouteErrorResponseTest extends TestCase
     }
 
     /**
-     * UT-220：DB 接続失敗の応答は経路ごとの文言を返す。
+     * UT-ROUTING-020：DB 接続失敗の応答は経路ごとの文言を返す。
      * 対応：F-09、P-05、2.3
      *
      * 前提条件：経路は `/api/reports`、`GET`、`report-register`、500 の本文「一覧を表示できませんでした。時間をおいて再度お試しください。」とする。
@@ -119,7 +119,7 @@ final class RouteErrorResponseTest extends TestCase
     }
 
     /**
-     * UT-221：捕捉されなかった例外の応答。
+     * UT-ROUTING-021：捕捉されなかった例外の応答。
      * 対応：F-09、P-04、B-5、R-007
      *
      * 前提条件：なし。
