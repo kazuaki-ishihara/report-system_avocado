@@ -75,7 +75,7 @@
 3. 判定結果が「経路が無い」「メソッドが対応しない」の場合は、`RouteErrorResponse` の 404、405 を送信して終了する。DB には接続しない（R-006）。
 4. 判定結果が「経路が決まった」の場合は、`Connection::open` で DB に 1 回だけ接続する（P-03）。
 5. 接続に失敗した場合は、失敗の内容を `error_log` に残し（応答には含めない）、`RouteErrorResponse::databaseFailed` の 500 を送信して終了する（P-05）。
-6. 接続に成功した場合は、機能の部品を組み立て、`RouteDispatcher::dispatch` を呼ぶ（P-04）。`$request` は次のように作る（G-1）。`method` は `$_SERVER['REQUEST_METHOD']` とする。`body` は POST のときだけ `php://input` を JSON として解析した配列とし、解析できない、または配列でない場合は空の配列とする。`query` は GET のときだけ `$_GET` とし、それ以外は空の配列とする。
+6. 接続に成功した場合は、機能の部品を組み立て、`RouteDispatcher::dispatch` を呼ぶ（P-04）。`$request` は次のように作る（G-1）。`method` は `$_SERVER['REQUEST_METHOD']` とする。`body` は POST のときだけ `php://input` を JSON として解析した配列とし、解析できない、または配列でない場合は空の配列とする。`query` は GET のときだけ `$_GET` とし、それ以外は空の配列とする。`cookies` は `$_COOKIE` とする。`csrf` は `$_SERVER['HTTP_X_CSRF_TOKEN']` が文字列のときはその値、そうでなければ null とする（セッションの CSRF トークンは、ヘッダ `X-CSRF-Token` で受け取る）。振り分け先の機能は、スーパーグローバル（`$_COOKIE`、`$_SERVER`）を直接読まず、この `$request` を使う。
 7. 返された応答（ステータス、ヘッダ、本文）を送信する。送信後は終了する。
 
 - 応答の送信は、F-11 が作った配列（`status`、`headers`、`body`）をそのまま使う。
@@ -208,7 +208,7 @@
 | 名前 | 種別 | 引数 | 戻り値 | 仕様 |
 |---|---|---|---|---|
 | `__construct` | メソッド | `array $handlers` | — | キーは振り分け先の機能の名前（2.2）、値は呼び出し関数。呼び出し関数の形式は `callable(PDO $pdo, Route $route, array $request): array` とし、戻り値は F-11 の形式とする（T-03）。 |
-| `dispatch` | メソッド | `Route $route`、`PDO $pdo`、`array $request` | `array` | `$request` は `['method' => string, 'body' => array, 'query' => array]` とする（POST の本文は `body`、GET のクエリは `query`、他は空の配列）。`$route->feature()` に対応する呼び出し関数を呼び、その戻り値を返す。対応する呼び出し関数が無い場合は、500（`unhandledFailure`）を返す（仮案 T-05）。呼び出し関数が例外を投げた場合は、内容を `error_log` に残し、`RouteErrorResponse::unhandledFailure()` を返す（B-5）。 |
+| `dispatch` | メソッド | `Route $route`、`PDO $pdo`、`array $request` | `array` | `$request` は `['method' => string, 'body' => array, 'query' => array, 'cookies' => array, 'csrf' => ?string]` とする（POST の本文は `body`、GET のクエリは `query`、他は空の配列。`cookies` と `csrf` は G-1 のとおり）。`$route->feature()` に対応する呼び出し関数を呼び、その戻り値を返す。対応する呼び出し関数が無い場合は、500（`unhandledFailure`）を返す（仮案 T-05）。呼び出し関数が例外を投げた場合は、内容を `error_log` に残し、`RouteErrorResponse::unhandledFailure()` を返す（B-5）。 |
 
 - 呼び出し関数は、利用者に見せる例外の内容を応答に含めない（R-007）。
 - 機能が作る応答（成功時や、機能の業務上の応答）は、そのまま返す（詳細設計 5. の注記）。
@@ -271,3 +271,4 @@
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-26 | 初版作成（製品コードのファイル構成、各ファイルの目的・責務・入出力・主要メソッド、処理と部品の対応を記載。仮案 T-01〜T-05 を追加。承認前の版の時点で、`$request` の作り方（G-1）、経路の追加手順（G-3）を記載） | kazuaki-ishihara |
+| 2 | 2026-12-26 | `$request` に `cookies`（`$_COOKIE`）と `csrf`（ヘッダ `X-CSRF-Token`）を追加（G-1、`dispatch` の仕様）。振り分け先の機能がスーパーグローバルを直接読まないようにするため | kazuaki-ishihara |
