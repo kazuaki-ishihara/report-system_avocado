@@ -12,7 +12,7 @@
 
 | ファイル | 種類 | テスト番号 | 内容 |
 |---|---|---|---|
-| [test-design-unit.md](test-design-unit.md) | 単体 | UT-201〜UT-221 | 経路の部品（F-02〜F-09）を、DB を使わずに確認する。 |
+| [test-design-unit.md](test-design-unit.md) | 単体 | UT-ROUTING-001〜UT-ROUTING-021 | 経路の部品（F-02〜F-09）を、DB を使わずに確認する。 |
 | [test-design-integration-internal.md](test-design-integration-internal.md) | 結合（機能内） | IT-IN-201〜IT-IN-207 | 入口と経路の振り分けを、振り分け先の機能の製品コードを使わずに確認する。 |
 
 ## 2. 区分の基準（仮案）
@@ -41,3 +41,4 @@
 |---|---|---|---|
 | 1 | 2026-12-26 | 初版作成（経路のテスト設計の概要。各テスト設計ファイルの一覧、区分の基準（仮案）、機能テストを作らない理由、対応するテストがない設計項目の理由を記載） | kazuaki-ishihara |
 | 2 | 2026-12-26 | 機能間の結合テスト（test-design-integration-cross.md、IT-CR-301〜IT-CR-311）の記載を削除し、一覧、テスト番号の説明、区分の基準から機能間の項目を外す | kazuaki-ishihara |
+| 3 | 2026-12-27 | 単体テストの番号を機能識別子付きの形式に変更する（UT-201〜UT-221 を UT-ROUTING-001〜021）。索引の参照を更新する（テストの番号と内容は変更していない） | kazuaki-ishihara |
