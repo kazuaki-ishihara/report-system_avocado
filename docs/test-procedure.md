@@ -70,12 +70,12 @@
 | 実施者 | （GitHub ユーザ名） |
 | ブランチ、コミット | feature/report-register、コミットID |
 | PHP の版 | `php -v` の結果 |
-| 実行コマンド | `composer test:unit`、`composer test:integration`、`composer test:all`（実施した種類に応じて一つ）、`composer analyse`、`composer format:check`、`npm run test:feature` |
+| 実行コマンド | `composer test:unit`、`composer test:integration`、`composer test:all`（実施した種類に応じて一つ）、`composer analyse`、`composer format:check`、`npm run test:feature`。機能間結合テストの実行コマンドは未定（T-09） |
 | 結果 | OK / 失敗（テスト名と理由、または違反の内容） |
 
-## 6. 結合テストの実施
+## 6. 機能内結合テストの実施（PHP）
 
-1. リポジトリのルートで、結合テストだけを実行する。
+1. リポジトリのルートで、機能内結合テスト（PHP）だけを実行する。
    ```
    composer test:integration
    ```
@@ -85,9 +85,9 @@
    ```
 2. 結果を記録する（第5節）。
 
-## 7. 機能テストの実施
+## 7. 機能内結合テストの実施（Playwright）
 
-機能テストは Playwright で画面を操作して確認する。テストコードは `poc/02_playwright-ft-sample/` の構成（`tests/Feature/`）に倣う。
+機能内結合テスト（Playwright）は、Playwright で画面を操作して確認する。テストコードは `poc/02_playwright-ft-sample/` の構成（`tests/Feature/`）に倣う。
 項目は `docs/features/<機能>/test-design-feature.md` の FT-xxx に対応し、テストコードのコメントに FT-xxx の番号を示す。
 実行は人が手元で行う。CI では実行しない。
 
@@ -158,6 +158,7 @@
 | T-06 | 【回答済み】機能テストの準備手順（`npm install`、`npx playwright install chromium`）を本書の定めとしてよいか。ブラウザの版の扱い。回答：2 つの手順を本書の定めとする。既存のブラウザは使わず、Playwright が指定する版の Chromium を `npx playwright install chromium` で入れる。版は `package.json` と `package-lock.json` で固定する。反映先：本書 7.1 | 依頼者 |
 | T-07 | 【取り下げ】機能テストの実行を遅くする方法（`FT_SLOW_MO` などの環境変数）。依頼者が取り下げた。途中経過の確認は 4. の `--headed` と `--ui` で行う。反映先：本書 7.2 | 依頼者 |
 | T-08 | 機能テストで Secure 付き Cookie が HTTP で保存されるか（未確認）。内容と確認先は `docs/test-environment.md` 5. の T-08 を参照。結果により 7.2 の実行環境が変わる可能性がある | 依頼者 |
+| T-09 | 機能間結合テストの配置と実行コマンド。保留とし、機能内結合テストを実施する時に改めて検討する。内容と確認先は `docs/test-environment.md` 5. の T-09 を参照 | 依頼者 |
 
 ## 変更履歴
 
@@ -171,3 +172,4 @@
 | 6 | 2026-12-24 | §7.2 にセッション機能の FT-101〜FT-107 を login 機能の完成後に実施する旨を追加。§7.5 に FT-xxx ごとに 1 行で記録する旨を追加。§9 に T-08 の参照行を追加 | kazuaki-ishihara |
 | 7 | 2026-12-24 | §7.1 の仮の注記を削除し、ブラウザの導入を Playwright 指定の版の Chromium に固定する定めに変更。§9 の T-06 を回答済みにする | kazuaki-ishihara |
 | 8 | 2026-12-24 | 未確定事項 T-07（機能テストを遅くする方法）を取り下げ。§7.2 の速度を落とす方法の注記を削除し、§9 の T-07 を取り下げ扱いにする | kazuaki-ishihara |
+| 9 | 2026-12-26 | §6、§7 の見出しを機能内結合テスト（PHP、Playwright）の区分に変更。§5 に機能間結合テストの実行コマンドが未定（T-09）である旨を追加。§9 に T-09 を追加 | kazuaki-ishihara |
