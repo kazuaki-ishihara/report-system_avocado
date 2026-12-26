@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * セッション機能の Cookie（F-01 SessionCookie）の単体テスト。
  *
- * 設計：docs/features/session/test-design-unit.md（UT-103、UT-105）
+ * 設計：docs/features/session/test-design-unit.md（UT-SESSION-003、UT-SESSION-005）
  * 方式：SessionCookie に記録用の送信処理（callable）を渡し、送信処理に渡された
  *       名前、値、オプションを確認する（program-design 版 3 の T-07）。
  *       CLI では headers_list() で Set-Cookie を取得できないため、この方式とする。
@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 final class SessionCookieTest extends TestCase
 {
     /**
-     * UT-103 Cookie の属性（設定）
+     * UT-SESSION-003 Cookie の属性（設定）
      *
      * 前提条件：SessionCookie を、呼び出された引数を記録する送信処理を渡して生成する。
      * 操作手順：SessionCookie::setValue("v") を呼ぶ。記録された送信処理の呼び出し（名前、値、オプション）を取得する。
@@ -54,14 +54,14 @@ final class SessionCookieTest extends TestCase
     }
 
     /**
-     * UT-105 Cookie の失効
+     * UT-SESSION-005 Cookie の失効
      *
      * 前提条件：SessionCookie を、呼び出された引数を記録する送信処理を渡して生成する。
      * 操作手順：SessionCookie::expire() を呼ぶ。記録された送信処理の呼び出し（名前、値、オプション）を取得する。
      * 期待される結果：
      *   - 値は空である。
      *   - 有効期限は Unix 時刻 1（過去）である。
-     *   - UT-103 と同じ Path、HttpOnly、Secure、SameSite を持つ。
+     *   - UT-SESSION-003 と同じ Path、HttpOnly、Secure、SameSite を持つ。
      */
     public function testUT105_Cookieを失効させる(): void
     {
@@ -80,7 +80,7 @@ final class SessionCookieTest extends TestCase
         // 有効期限は Unix 時刻 1（1970-01-01 00:00:01 GMT）
         $this->assertSame(1, $options['expires'] ?? null, '有効期限は Unix 時刻 1 であること');
 
-        // UT-103 と同じ属性
+        // UT-SESSION-003 と同じ属性
         $this->assertSame('/', $options['path'] ?? null, 'Path=/ であること');
         $this->assertTrue($options['httponly'] ?? false, 'HttpOnly であること');
         $this->assertTrue($options['secure'] ?? false, 'Secure であること');
