@@ -22,18 +22,21 @@
 
 テストの種類は `docs/features/<機能>/test-design.md` の指定に従う。
 
-| 種類 | 置き場所 | 状態 |
-|---|---|---|
-| 単体テスト | `tests/Unit/` | 定義済み |
-| 結合テスト | `tests/Integration/` | 定義済み |
-| 機能テスト | test-design の FT-xxx に従い、Playwright のコードで書く（`tests/Feature/`）。人がローカル PC で実行し、CI では実行しない | 定義済み |
+| 種類 | 置き場所 | テスト番号 | 状態 |
+|---|---|---|---|
+| 単体テスト | `tests/Unit/` | UT-xxx | 定義済み |
+| 機能内結合テスト（PHP） | `tests/Integration/` | 新規は IT-IN-xxx。既存の IT-xxx は変更しない | 定義済み |
+| 機能内結合テスト（Playwright） | `tests/Feature/` | 新規は IT-IN-xxx。既存の FT-xxx は変更しない。人がローカル PC で実行し、CI では実行しない | 定義済み |
+| 機能間結合テスト | 未定（T-09） | IT-CR-xxx | 未定（T-09） |
+
+- 機能間結合テストは、テスト対象の 2 機能を組み合わせた `feature/*` ブランチで実施する（`.claude/rules/workflow.md`「テストの実施ブランチ」）。
 
 実行コマンドと実行手順は `docs/test-procedure.md` に定める。
 
 - 単体テストは、データベースに接続しない。
-- 結合テストは、SQLite（PDO）を使う想定である。PHP の `pdo_sqlite` 拡張が必要になる。
-- 機能テストのテスト用 DB（仮案）：テスト用 DB は `database/feature-test.sqlite` とし、テスト開始時と各テストの前に、`database/schema.sql` から作り直す（行は入れない）。テストの前提（空の DB がある状態）は共通処理で用意し、テストケースの中でスキーマを作らない。テストの中で DB に行を入れる場合は、テスト項目の前提条件に従って投入する。
-- セッション機能の Cookie の属性（Path、HttpOnly、Secure、SameSite、有効期限なし）は、単体テスト（UT-103、UT-105）と結合テスト（IT-104）で Set-Cookie ヘッダにより確認する。ブラウザへの保存と、ログイン状態の確認は機能テストで行う（セッション機能の G-02 案A）。
+- 機能内結合テスト（PHP）は、SQLite（PDO）を使う想定である。PHP の `pdo_sqlite` 拡張が必要になる。
+- 機能内結合テスト（Playwright）のテスト用 DB（仮案）：テスト用 DB は `database/feature-test.sqlite` とし、テスト開始時と各テストの前に、`database/schema.sql` から作り直す（行は入れない）。テストの前提（空の DB がある状態）は共通処理で用意し、テストケースの中でスキーマを作らない。テストの中で DB に行を入れる場合は、テスト項目の前提条件に従って投入する。
+- セッション機能の Cookie の属性（Path、HttpOnly、Secure、SameSite、有効期限なし）は、単体テスト（UT-103、UT-105）と結合テスト（IT-104）で Set-Cookie ヘッダにより確認する。ブラウザへの保存と、ログイン状態の確認は機能内結合テスト（Playwright）で行う（セッション機能の G-02 案A）。
 
 ## 3. 依存ライブラリの管理
 
@@ -59,6 +62,7 @@
 | T-04 | 【回答済み】オートロード（`autoload` / `autoload-dev`）の設定。`src/` と `tests/` の名前空間。回答：名前空間は設計書に明記して定める。製品コードは `App\`（`src/`）、テストコードは `Tests\`（`tests/`）とする。反映先：`docs/features/report-register/program-design.md` 2.1、本書 3.（composer.json への設定は製品コードの工程で行う） | 依頼者 |
 | T-05 | 【回答済み】`composer.lock` をリポジトリに含めるか（仮案：含める）。回答：含める。反映先：本書 3. | 依頼者 |
 | T-08 | 機能テストで、Secure 属性の付いた Cookie が HTTP（`http://127.0.0.1:8080`）で保存されるか、未確認である。保存されない場合、機能テストの実施環境（HTTPS にするか）、または Secure 属性の確認方法を決める必要がある。決め方は、セッションの利用者の操作（ログイン状態の維持）に影響するため、依頼者が決める。反映先：`docs/features/session/test-design-feature.md` 冒頭、本書 2.、`docs/test-procedure.md` 7.2 | 依頼者 |
+| T-09 | 機能間結合テストの配置（置き場所）と実行コマンド。保留とし、機能内結合テストを実施する時に改めて検討する。 | 依頼者 |
 
 ## 変更履歴
 
@@ -71,3 +75,4 @@
 | 5 | 2026-12-23 | 機能テスト用 DB の準備を仮案として追加（§2。`database/schema.sql` から各テストの前に作り直す。テストケースの中でスキーマを作らない） | kazuaki-ishihara |
 | 6 | 2026-12-23 | 実行コマンドの重複を削除（§2 の実行方法の列、§2 の `composer test:all` の説明、§4 のコマンド名）。実行コマンドと手順は `docs/test-procedure.md` に定める | kazuaki-ishihara |
 | 7 | 2026-12-24 | §2 にセッション機能の Cookie 属性の確認方法（G-02 案A）を追加。§5 に T-08（Secure 付き Cookie の HTTP での保存、未確認）を追加 | kazuaki-ishihara |
+| 8 | 2026-12-26 | テストの種類を単体、機能内結合、機能間結合に変更。§2 の表を更新（テスト番号の列を追加。新規は IT-IN-xxx、IT-CR-xxx。既存の FT-xxx と IT-xxx は変更しない）。§2 に機能間結合テストの実施ブランチを追加。§5 に T-09 を追加 | kazuaki-ishihara |
