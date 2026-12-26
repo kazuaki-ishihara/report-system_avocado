@@ -173,9 +173,9 @@
 
 | メソッド | 引数 | 戻り値 | 対応する処理 | 仕様 |
 |---|---|---|---|---|
-| `__construct` | `?callable $now`（引数なし、`DateTimeImmutable` を返す関数） | なし | P-01 手順 3、UT-011 | 省略時は、現在時刻を返す関数を使う。テストでは時刻を固定するために指定する。 |
-| `now` | なし | `string` | P-01 手順 3、UT-011 | `$now` の時刻を日本時間（Asia/Tokyo）に変換し、「YYYY-MM-DD HH:MM:SS」の文字列で返す。 |
-| `toDisplay` | `string $saved`（保存形式の文字列） | `string` | 3.1 登録日時の表示、UT-010 | 「YYYY-MM-DD HH:MM:SS」の文字列を「YYYY年MM月DD日 HH:mm」に変換して返す。 |
+| `__construct` | `?callable $now`（引数なし、`DateTimeImmutable` を返す関数） | なし | P-01 手順 3、UT-REPORT_REGISTER-011 | 省略時は、現在時刻を返す関数を使う。テストでは時刻を固定するために指定する。 |
+| `now` | なし | `string` | P-01 手順 3、UT-REPORT_REGISTER-011 | `$now` の時刻を日本時間（Asia/Tokyo）に変換し、「YYYY-MM-DD HH:MM:SS」の文字列で返す。 |
+| `toDisplay` | `string $saved`（保存形式の文字列） | `string` | 3.1 登録日時の表示、UT-REPORT_REGISTER-010 | 「YYYY-MM-DD HH:MM:SS」の文字列を「YYYY年MM月DD日 HH:mm」に変換して返す。 |
 
 ### 3.9 F-03 `src/Report/ReportInput.php`（入力値）
 
@@ -201,7 +201,7 @@
 
 | メソッド | 引数 | 戻り値 | 対応する処理 | 仕様 |
 |---|---|---|---|---|
-| `render` | `int $status`（ステータスコード）、`array\|object $body`（応答の配列、または空のオブジェクト `(object) []`。空のオブジェクトは本文を `{}` にするために使う） | `array`（キー: `status` の `int`、`headers` の `array`、`body` の `string`） | UT-012、UT-119（session の F-06 経由） | 静的メソッド。`status` は引数のステータスコードを返す。`headers` は `Content-Type` を `application/json; charset=UTF-8` とする。`body` は `$body` を JSON にした文字列とし、日本語はエスケープせずに含める（`JSON_UNESCAPED_UNICODE`）。空の配列は `[]` になるため、本文を `{}` とする場合は `(object) []` を渡す（仮案）。JSON にできない場合は例外とする（`JSON_THROW_ON_ERROR`）。 |
+| `render` | `int $status`（ステータスコード）、`array\|object $body`（応答の配列、または空のオブジェクト `(object) []`。空のオブジェクトは本文を `{}` にするために使う） | `array`（キー: `status` の `int`、`headers` の `array`、`body` の `string`） | UT-REPORT_REGISTER-012、UT-SESSION-019（session の F-06 経由） | 静的メソッド。`status` は引数のステータスコードを返す。`headers` は `Content-Type` を `application/json; charset=UTF-8` とする。`body` は `$body` を JSON にした文字列とし、日本語はエスケープせずに含める（`JSON_UNESCAPED_UNICODE`）。空の配列は `[]` になるため、本文を `{}` とする場合は `(object) []` を渡す（仮案）。JSON にできない場合は例外とする（`JSON_THROW_ON_ERROR`）。 |
 
 ## 変更履歴
 
@@ -211,3 +211,4 @@
 | 2 | 2026-12-25 | F-10 の reports の列の定義を参照に変更し、テーブル一覧と共通の規約を database-design.md に従うこととする（列の定義は database-design.md 4.1 を正とし、内容は変更なし） | kazuaki-ishihara |
 | 3 | 2026-12-25 | 3.10 F-09 の render の引数 body を array\|object とし、空のオブジェクト（本文 `{}`、仮案）を渡せるようにする（session の F-06 の UT-119 のため。既存の呼び出しは配列のまま変更なし） | kazuaki-ishihara |
 | 4 | 2026-12-26 | ルーティングの重複を削除し routing 設計に一元化。3.1 F-01 の目的を変更し、振り分け・備考・応答の文言の行を削除（404/405 の仕様は routing 設計 B-3 に従う）。3.14 の通信の経路は routing 設計に従う（内容の仕様は変更なし） | kazuaki-ishihara |
+| 5 | 2026-12-27 | 単体テストの番号を機能識別子付きの形式に変更する（UT-010〜UT-012、UT-119 を UT-REPORT_REGISTER-010〜012、UT-SESSION-019）。3.8 と 3.10 の参照を更新する | kazuaki-ishihara |
