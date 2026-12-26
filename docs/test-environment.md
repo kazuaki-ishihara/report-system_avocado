@@ -24,7 +24,7 @@
 
 | 種類 | 置き場所 | テスト番号 | 状態 |
 |---|---|---|---|
-| 単体テスト | `tests/Unit/` | UT-xxx | 定義済み |
+| 単体テスト | `tests/Unit/` | UT-<機能識別子>-xxx | 定義済み |
 | 機能内結合テスト（PHP） | `tests/Integration/` | 新規は IT-IN-xxx。既存の IT-xxx は変更しない | 定義済み |
 | 機能内結合テスト（Playwright） | `tests/Feature/` | 新規は IT-IN-xxx。既存の FT-xxx は変更しない。人がローカル PC で実行し、CI では実行しない | 定義済み |
 | 機能間結合テスト | 未定（T-09） | IT-CR-xxx | 未定（T-09） |
@@ -36,7 +36,7 @@
 - 単体テストは、データベースに接続しない。
 - 機能内結合テスト（PHP）は、SQLite（PDO）を使う想定である。PHP の `pdo_sqlite` 拡張が必要になる。
 - 機能内結合テスト（Playwright）のテスト用 DB（仮案）：テスト用 DB は `database/feature-test.sqlite` とし、テスト開始時と各テストの前に、`database/schema.sql` から作り直す（行は入れない）。テストの前提（空の DB がある状態）は共通処理で用意し、テストケースの中でスキーマを作らない。テストの中で DB に行を入れる場合は、テスト項目の前提条件に従って投入する。
-- セッション機能の Cookie の属性（Path、HttpOnly、Secure、SameSite、有効期限なし）は、単体テスト（UT-103、UT-105）と結合テスト（IT-104）で Set-Cookie ヘッダにより確認する。ブラウザへの保存と、ログイン状態の確認は機能内結合テスト（Playwright）で行う（セッション機能の G-02 案A）。
+- セッション機能の Cookie の属性（Path、HttpOnly、Secure、SameSite、有効期限なし）は、単体テスト（UT-SESSION-003、UT-SESSION-005）と結合テスト（IT-104）で Set-Cookie ヘッダにより確認する。ブラウザへの保存と、ログイン状態の確認は機能内結合テスト（Playwright）で行う（セッション機能の G-02 案A）。
 
 ## 3. 依存ライブラリの管理
 
