@@ -32,7 +32,7 @@ final class ReportValidatorTest extends TestCase
     ];
 
     /**
-     * UT-002：必須項目が空（空白のみを含む）の場合、「○○を入力してください。」が1件返る。
+     * UT-REPORT_REGISTER-002：必須項目が空（空白のみを含む）の場合、「○○を入力してください。」が1件返る。
      * 対応：V-01、R-004、G-07
      *
      * 前提条件：4項目のそれぞれに、空文字、半角スペースのみ、全角スペースのみ、タブのみ、改行のみを用いる。
@@ -56,7 +56,7 @@ final class ReportValidatorTest extends TestCase
     }
 
     /**
-     * UT-002 のデータプロバイダ。
+     * UT-REPORT_REGISTER-002 のデータプロバイダ。
      * 4項目（項目名と表示名の組）× 空に相当する値5種類 = 20件のテストケースを作る。
      *
      * 戻り値：ケース名 => [項目名, 表示名, 空の値]
@@ -93,7 +93,7 @@ final class ReportValidatorTest extends TestCase
     }
 
     /**
-     * UT-003（1行項目）：氏名と案件名は、改行（LF、CR）を含むと誤りになる。
+     * UT-REPORT_REGISTER-003（1行項目）：氏名と案件名は、改行（LF、CR）を含むと誤りになる。
      * 対応：V-02、R-004
      *
      * 前提条件：氏名と案件名に LF、CR を含む値を用いる。
@@ -117,7 +117,7 @@ final class ReportValidatorTest extends TestCase
     }
 
     /**
-     * UT-003 のデータプロバイダ（1行項目）。
+     * UT-REPORT_REGISTER-003 のデータプロバイダ（1行項目）。
      * 2項目（氏名、案件名）× 改行の種類2種類（LF、CR）= 4件のテストケースを作る。
      *
      * 戻り値：ケース名 => [項目名, 表示名, 改行を含む値]
@@ -149,7 +149,7 @@ final class ReportValidatorTest extends TestCase
     }
 
     /**
-     * UT-003（複数行項目）：現場作業状況と問題や困りごとは、改行（LF、CR）を含んでも誤りにならない。
+     * UT-REPORT_REGISTER-003（複数行項目）：現場作業状況と問題や困りごとは、改行（LF、CR）を含んでも誤りにならない。
      * 対応：V-02、R-004
      *
      * 前提条件：現場作業状況と問題や困りごとに LF、CR を含む値を用いる。
@@ -173,7 +173,7 @@ final class ReportValidatorTest extends TestCase
     }
 
     /**
-     * UT-003 のデータプロバイダ（複数行項目）。
+     * UT-REPORT_REGISTER-003 のデータプロバイダ（複数行項目）。
      * 2項目（現場作業状況、問題や困りごと）× 改行の種類2種類（LF、CR）= 4件のテストケースを作る。
      *
      * 戻り値：ケース名 => [項目名, 改行を含む値]
@@ -202,7 +202,7 @@ final class ReportValidatorTest extends TestCase
     }
 
     /**
-     * UT-004：文字数の上限ちょうどは誤りにならず、上限を超えると誤りになる。
+     * UT-REPORT_REGISTER-004：文字数の上限ちょうどは誤りにならず、上限を超えると誤りになる。
      * 対応：V-03、R-004
      *
      * 前提条件：氏名、案件名は100文字と101文字。現場作業状況、問題や困りごとは500文字と501文字。
@@ -233,7 +233,7 @@ final class ReportValidatorTest extends TestCase
     }
 
     /**
-     * UT-004 のデータプロバイダ。
+     * UT-REPORT_REGISTER-004 のデータプロバイダ。
      * 項目ごとに上限ちょうど（許可）と上限+1（誤り）の2件を並べた、計8件のテストケースを作る。
      *
      * 戻り値：ケース名 => [項目名, 表示名, 文字数, 誤りを期待するか]
@@ -259,7 +259,7 @@ final class ReportValidatorTest extends TestCase
     }
 
     /**
-     * UT-005：1項目に1行の誤りと上限超過が同時にある場合、V-02 のメッセージだけが返る。
+     * UT-REPORT_REGISTER-005：1項目に1行の誤りと上限超過が同時にある場合、V-02 のメッセージだけが返る。
      * 対応：V-02、V-03、G-03
      *
      * 前提条件：氏名は101文字で、改行を含む。
@@ -282,7 +282,7 @@ final class ReportValidatorTest extends TestCase
     }
 
     /**
-     * UT-006：誤りのある項目すべてについて、1件ずつメッセージが返る。すべて正しい場合は空の配列。
+     * UT-REPORT_REGISTER-006：誤りのある項目すべてについて、1件ずつメッセージが返る。すべて正しい場合は空の配列。
      * 対応：2.2 誤りの表示、F-04 出力、K-03
      *
      * 前提条件：氏名は空、案件名は101文字。現場作業状況と問題や困りごとは正しい値。
