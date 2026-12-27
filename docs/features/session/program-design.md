@@ -74,7 +74,7 @@
 
 送信処理をコンストラクタで受け取る理由（仮案 T-07）：
 
-- 単体テストで Cookie の名前・値・属性を確認するため。CLI で実行する PHPUnit では、`setcookie` が出力した Set-Cookie を `headers_list()` で取得できない。そのため、送信処理を差し替えられるようにする（test-design-unit 版 4 の UT-103、UT-105 の確認方法と対応する）。
+- 単体テストで Cookie の名前・値・属性を確認するため。CLI で実行する PHPUnit では、`setcookie` が出力した Set-Cookie を `headers_list()` で取得できない。そのため、送信処理を差し替えられるようにする（test-design-unit 版 4 の UT-SESSION-003、UT-SESSION-005 の確認方法と対応する）。
 - 単体テストと結合テストの確認範囲を分けるため。属性の決定は本クラスが行い、単体テストは送信処理に渡される内容を確認する。実際の応答ヘッダは IT-104 で確認する。
 - 本番の動作を変えないため。既定値を null（`setcookie`）とし、本番のコードは引数を渡さずに従来どおり `setcookie` を使う。
 - 依存先の渡し方をそろえるため。F-06 も依存先（SessionService、SessionCookie、JsonResponse）をコンストラクタで受け取る（3.8）。
@@ -261,7 +261,7 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | T-04 | `current` は、P-01 の出力として利用者 ID と CSRF トークンの両方を返す（P-05 で両方を使うため。3.4）。 | 3.4 |
 | T-05 | 日本時間の日時は既存の F-07 を使う（新しく作らない）。 | 2.、3.4 |
 | T-06 | F-06 の `state` と `logout` は、F-09 の `render` の戻り値（配列）を返す。出力は public/api/index.php（F-01）が行う。 | 3.8 |
-| T-07 | F-01 は送信処理をコンストラクタで受け取る（既定は `setcookie`）。単体テストは記録用の送信処理を渡して確認する。CLI の PHPUnit では `headers_list()` で Set-Cookie を確認できないため（3.1）。 | 3.1、test-design-unit UT-103、UT-105 |
+| T-07 | F-01 は送信処理をコンストラクタで受け取る（既定は `setcookie`）。単体テストは記録用の送信処理を渡して確認する。CLI の PHPUnit では `headers_list()` で Set-Cookie を確認できないため（3.1）。 | 3.1、test-design-unit UT-SESSION-003、UT-SESSION-005 |
 
 ## 変更履歴
 
@@ -274,3 +274,4 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | 5 | 2026-12-25 | F-10 の sessions の列の定義を database-design.md 4.2 に一元化し、本書の 3.6 は参照に変更する | kazuaki-ishihara |
 | 6 | 2026-12-25 | F-06 は SessionAlreadyActiveException だけを 409 にし、RuntimeException 全般は捕まえないことを 3.5 に明記する（PDOException などが含まれるため） | kazuaki-ishihara |
 | 7 | 2026-12-25 | 409 への変換を F-06 から login 機能の Controller に移す（案 B）。3.5 と 3.8 を変更し、冒頭の対応表の 5. の行を更新する | kazuaki-ishihara |
+| 8 | 2026-12-27 | 単体テストの番号を機能識別子付きの形式に変更する（UT-103、UT-105 を UT-SESSION-003、UT-SESSION-005）。3.1 と T-07 の参照を更新する | kazuaki-ishihara |

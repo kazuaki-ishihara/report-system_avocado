@@ -11,14 +11,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * 単体テスト：経路の一覧（F-03）
- * 設計：テスト設計 単体（UT-204〜UT-206）
+ * 設計：テスト設計 単体（UT-ROUTING-004〜UT-ROUTING-006）
  *
  * RouteTable は、登録済みの経路の一覧と、パスによる完全一致の検索を行う。
  */
 final class RouteTableTest extends TestCase
 {
     /**
-     * UT-204：登録済みの経路は 2.3 の 4 件である。
+     * UT-ROUTING-004：登録済みの経路は 2.3 の 4 件である。
      * 対応：F-03、2.3、T-01
      *
      * 前提条件：なし。
@@ -59,7 +59,7 @@ final class RouteTableTest extends TestCase
     }
 
     /**
-     * UT-205：同じパスとメソッドの重複は拒否する。
+     * UT-ROUTING-005：同じパスとメソッドの重複は拒否する。
      * 対応：F-03、2.1（同じパスでもメソッドが異なれば別の経路）
      *
      * 前提条件：なし。
@@ -96,10 +96,10 @@ final class RouteTableTest extends TestCase
     }
 
     /**
-     * UT-206：パスは完全一致でのみ検索する。
+     * UT-ROUTING-006：パスは完全一致でのみ検索する。
      * 対応：F-03、P-02（手順 1）、B-1
      *
-     * 前提条件：UT-204 と同じ登録済みの経路を使う。
+     * 前提条件：UT-ROUTING-004 と同じ登録済みの経路を使う。
      * 操作手順：findByPath に次のパスを渡し、返された経路の一覧を取得する。
      *           1. `/api/reports`
      *           2. `/api/reports/`

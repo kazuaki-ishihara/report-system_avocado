@@ -4,14 +4,14 @@
 
 - 種類：機能テスト（Playwright で画面を操作して確認する。`tests/Feature/` に書き、人がローカル PC で `npm run test:feature` を実行する。CI では実行しない）
 - 環境：docs/test-environment.md と docs/test-procedure.md に従う。テスト用サーバーは `http://127.0.0.1:8080`（HTTP）で、Playwright が起動する。
-- 未確定：Secure 付きの Cookie が HTTP の `127.0.0.1` で保存されるかは未確認である（docs/test-environment.md 5. の T-08）。結果により、実施の環境と本書の手順を改訂する。Secure 属性そのものは UT-103、UT-105、IT-104 で確認する（G-02 案A）。
+- 未確定：Secure 付きの Cookie が HTTP の `127.0.0.1` で保存されるかは未確認である（docs/test-environment.md 5. の T-08）。結果により、実施の環境と本書の手順を改訂する。Secure 属性そのものは UT-SESSION-003、UT-SESSION-005、IT-104 で確認する（G-02 案A）。
 - 前提：ログインの操作はログイン画面から行うため、FT-101〜FT-106 は login 機能の完成後に実施する（test-design.md 4.、未確定事項を参照）。
 - Cookie の値と属性は、Playwright の `context.cookies()` で確認する。HttpOnly により、`document.cookie` に表示されないことは `page.evaluate()` で確認する。
 - 利用者の 2 つのブラウザは、別々の BrowserContext（Cookie を共有しない）で表す。同じブラウザの 2 つのタブは、同じ BrowserContext 内の 2 つの Page で表す。
 
 ## FT-101 ログインと CSRF、Cookie の属性
 
-- 対応する設計：R-001、R-002、R-003、A-3、Q-101、G-02、UT-103、IT-104
+- 対応する設計：R-001、R-002、R-003、A-3、Q-101、G-02、UT-SESSION-003、IT-104
 - 前提条件：利用者が登録されている。ブラウザに `avocado_session` の Cookie がない。
 - 操作手順：
   1. ログイン画面からログインする。
@@ -55,7 +55,7 @@
 
 ## FT-105 ログイン中のブラウザで別の利用者のログインを拒否する
 
-- 対応する設計：R-006、P-02（手順 1）、IT-105、UT-107
+- 対応する設計：R-006、P-02（手順 1）、IT-105、UT-SESSION-007
 - 前提条件：BrowserContext に利用者 A でログイン済みである。
 - 操作手順：同じ BrowserContext の Page でログイン画面を開き、利用者 B でログインを試みる。
 - 期待される結果：
@@ -88,3 +88,4 @@
 |---|---|---|---|
 | 1 | 2026-12-24 | 初版作成（機能テスト FT-101〜FT-107） | kazuaki-ishihara |
 | 2 | 2026-12-24 | 機能テストを Playwright（自動、`tests/Feature/`、`127.0.0.1:8080` の HTTP）に改訂。手作業と HTTPS の前提を削除し、Cookie の確認を `context.cookies()` に変更。ブラウザ A/B を BrowserContext、タブを Page で表す。Secure 付き Cookie の HTTP 保存は T-08 として未確認 | kazuaki-ishihara |
+| 3 | 2026-12-27 | 単体テストの番号を機能識別子付きの形式に変更（UT-SESSION-003、UT-SESSION-005、UT-SESSION-007） | kazuaki-ishihara |

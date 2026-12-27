@@ -10,13 +10,13 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * 単体テスト：セッションのトークン（F-02）
- * 設計：テスト設計 docs/features/session/test-design-unit.md（UT-101、UT-102、UT-104、UT-106）
+ * 設計：テスト設計 docs/features/session/test-design-unit.md（UT-SESSION-001、UT-SESSION-002、UT-SESSION-004、UT-SESSION-006）
  * 種類：単体テスト（DB と Cookie は使わない）
  */
 final class SessionTokenTest extends TestCase
 {
     /**
-     * UT-101：トークン ID の生成。
+     * UT-SESSION-001：トークン ID の生成。
      * 対応：F-02、R-001、A-1
      *
      * 前提条件：なし。
@@ -36,7 +36,7 @@ final class SessionTokenTest extends TestCase
     }
 
     /**
-     * UT-102：ハッシュの計算。
+     * UT-SESSION-002：ハッシュの計算。
      * 対応：F-02、A-1、3.2
      *
      * 前提条件：なし。
@@ -65,7 +65,7 @@ final class SessionTokenTest extends TestCase
     }
 
     /**
-     * UT-104：CSRF トークンの生成。
+     * UT-SESSION-004：CSRF トークンの生成。
      * 対応：F-02、A-2、K-01
      *
      * 前提条件：なし。
@@ -85,7 +85,7 @@ final class SessionTokenTest extends TestCase
     }
 
     /**
-     * UT-106：照合（定数時間比較、null と空文字と長さ違いを不一致とする）。
+     * UT-SESSION-006：照合（定数時間比較、null と空文字と長さ違いを不一致とする）。
      * 対応：F-02、S-05、K-01
      *
      * 前提条件：なし。

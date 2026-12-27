@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 final class ReportInputTest extends TestCase
 {
     /**
-     * UT-001：4項目の前後の空白（全角スペースを含む）が除かれ、途中の空白は残る。
+     * UT-REPORT_REGISTER-001：4項目の前後の空白（全角スペースを含む）が除かれ、途中の空白は残る。
      * 対応：F-03、G-07、P-01 手順1、K-02
      *
      * 前提条件：4項目の前後に半角スペース、全角スペース、タブ、改行を含む。

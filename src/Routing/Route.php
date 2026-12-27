@@ -51,7 +51,7 @@ final class Route
      */
     public function __construct(string $path, string $method, string $feature, string $databaseFailureMessage)
     {
-        // パスは /api/ で始まり、末尾に / を付けない（UT-201）。
+        // パスは /api/ で始まり、末尾に / を付けない（UT-ROUTING-001）。
         if (!str_starts_with($path, '/api/')) {
             throw new InvalidArgumentException('パスは /api/ で始めてください。');
         }
@@ -59,17 +59,17 @@ final class Route
             throw new InvalidArgumentException('パスの末尾に / は付けられません。');
         }
 
-        // メソッドは GET か POST のみ。小文字は受け付けない（UT-203）。
+        // メソッドは GET か POST のみ。小文字は受け付けない（UT-ROUTING-003）。
         if ($method !== self::GET && $method !== self::POST) {
             throw new InvalidArgumentException('メソッドは GET か POST のみです。');
         }
 
-        // 機能名は登録済みのものに限る（UT-203）。
+        // 機能名は登録済みのものに限る（UT-ROUTING-003）。
         if (!in_array($feature, self::FEATURES, true)) {
             throw new InvalidArgumentException('未知の機能名です。');
         }
 
-        // 失敗時の文言は空にできない（UT-203）。
+        // 失敗時の文言は空にできない（UT-ROUTING-003）。
         if ($databaseFailureMessage === '') {
             throw new InvalidArgumentException('失敗時の文言が空です。');
         }

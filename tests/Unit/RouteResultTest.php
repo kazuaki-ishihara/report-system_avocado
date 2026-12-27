@@ -11,12 +11,12 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * 単体テスト：判定結果（F-05、F-06）
- * 設計：テスト設計 単体（UT-211）
+ * 設計：テスト設計 単体（UT-ROUTING-011）
  */
 final class RouteResultTest extends TestCase
 {
     /**
-     * UT-211：判定結果の種類と経路を取得できる。
+     * UT-ROUTING-011：判定結果の種類と経路を取得できる。
      * 対応：F-05、F-06、P-02（出力）、P-04（入力）
      *
      * 前提条件：なし。

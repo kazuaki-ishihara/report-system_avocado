@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * 単体テスト：振り分け（F-08）
- * 設計：テスト設計 単体（UT-214〜UT-216）
+ * 設計：テスト設計 単体（UT-ROUTING-014〜UT-ROUTING-016）
  *
  * PDO は問い合わせを行わないテストダブル、振り分け先は呼び出された引数を記録するテストダブルで置き換える。
  */
@@ -51,7 +51,7 @@ final class RouteDispatcherTest extends TestCase
     }
 
     /**
-     * UT-214：一致した経路の振り分け先の結果を返す。
+     * UT-ROUTING-014：一致した経路の振り分け先の結果を返す。
      * 対応：F-08、P-04（手順 3〜4）、T-03
      *
      * 前提条件：
@@ -102,7 +102,7 @@ final class RouteDispatcherTest extends TestCase
     }
 
     /**
-     * UT-215：振り分け先が無い経路は 500 を返し、ログに残す。
+     * UT-ROUTING-015：振り分け先が無い経路は 500 を返し、ログに残す。
      * 対応：F-08、T-05、B-5
      *
      * 前提条件：
@@ -141,7 +141,7 @@ final class RouteDispatcherTest extends TestCase
     }
 
     /**
-     * UT-216：振り分け先の例外を捕捉し、応答に含めない。
+     * UT-ROUTING-016：振り分け先の例外を捕捉し、応答に含めない。
      * 対応：F-08、P-04、B-5、R-007
      *
      * 前提条件：

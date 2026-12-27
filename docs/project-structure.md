@@ -78,11 +78,11 @@ report-system_avocado/
 
 | ファイル | テスト ID | 対象 |
 |---|---|---|
-| `ReportInputTest.php` | UT-001 | 入力の取り出しと、前後の空白の除去 |
-| `ReportValidatorTest.php` | UT-002〜UT-006 | 入力値の検証（必須、1行、文字数の上限） |
-| `ReportServiceTest.php` | UT-007〜UT-009 | ページ番号の解釈、総ページ数、ページの決定 |
-| `JstClockTest.php` | UT-010〜UT-011 | 日本時間の日時の生成 |
-| `JsonResponseTest.php` | UT-012 | JSON 応答の出力 |
+| `ReportInputTest.php` | UT-REPORT_REGISTER-001 | 入力の取り出しと、前後の空白の除去 |
+| `ReportValidatorTest.php` | UT-REPORT_REGISTER-002〜UT-REPORT_REGISTER-006 | 入力値の検証（必須、1行、文字数の上限） |
+| `ReportServiceTest.php` | UT-REPORT_REGISTER-007〜UT-REPORT_REGISTER-009 | ページ番号の解釈、総ページ数、ページの決定 |
+| `JstClockTest.php` | UT-REPORT_REGISTER-010〜UT-REPORT_REGISTER-011 | 日本時間の日時の生成 |
+| `JsonResponseTest.php` | UT-REPORT_REGISTER-012 | JSON 応答の出力 |
 
 - テストが対象とするクラスは `src/` に作成済みである。2026-12-23 に `composer test:all` を実行し、単体と結合を合わせて 69 件（233 アサーション）が通過した（PHP 8.5.4）。
 - クラス名とメソッド名は仮案である（`program-design.md` の F-xx に合わせて承認時に確定する）。

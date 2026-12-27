@@ -40,7 +40,7 @@
 | 4 | `program-design-backend.md` | プログラム設計（バックエンド）。F-01〜F-10 の節を定める。 |
 | 4 | `program-design-frontend.md` | プログラム設計（フロントエンド）。F-11〜F-16 の節を定める。 |
 | 5 | `test-design.md` | テスト設計の索引。テスト項目と設計項目の対応表を定める。 |
-| 5 | `test-design-unit.md` | テスト設計（単体テスト）。UT-xxx のテスト項目を定める。 |
+| 5 | `test-design-unit.md` | テスト設計（単体テスト）。UT-<機能識別子>-xxx のテスト項目を定める。 |
 | 5 | `test-design-integration.md` | テスト設計（結合テスト）。IT-xxx のテスト項目を定める。 |
 | 5 | `test-design-feature.md` | テスト設計（機能テスト）。FT-xxx のテスト項目を定める。 |
 

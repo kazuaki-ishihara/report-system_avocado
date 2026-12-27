@@ -11,17 +11,17 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * 単体テスト：経路の判定（F-04）
- * 設計：テスト設計 単体（UT-207〜UT-210）
+ * 設計：テスト設計 単体（UT-ROUTING-007〜UT-ROUTING-010）
  *
  * RouteResolver は、パスとメソッドから判定結果（RouteResult）を返す。DB には触れない。
  */
 final class RouteResolverTest extends TestCase
 {
     /**
-     * UT-207：経路が無い場合は NotFound を返す。
+     * UT-ROUTING-007：経路が無い場合は NotFound を返す。
      * 対応：F-04、P-02（手順 2）、R-003
      *
-     * 前提条件：UT-204 と同じ登録済みの経路を使う。
+     * 前提条件：UT-ROUTING-004 と同じ登録済みの経路を使う。
      * 操作手順：resolve に、パス `/api/unknown`、メソッド `GET` を渡す。
      * 期待される結果：判定結果の種類は NotFound、経路は null である。
      */
@@ -36,10 +36,10 @@ final class RouteResolverTest extends TestCase
     }
 
     /**
-     * UT-208：パスは一致するがメソッドが対応しない場合は MethodNotAllowed を返す。
+     * UT-ROUTING-008：パスは一致するがメソッドが対応しない場合は MethodNotAllowed を返す。
      * 対応：F-04、P-02（手順 3）、R-004
      *
-     * 前提条件：UT-204 と同じ登録済みの経路を使う。
+     * 前提条件：UT-ROUTING-004 と同じ登録済みの経路を使う。
      * 操作手順：resolve に、パス `/api/session`、メソッド `POST` を渡す。
      * 期待される結果：判定結果の種類は MethodNotAllowed、経路は null である。
      */
@@ -54,10 +54,10 @@ final class RouteResolverTest extends TestCase
     }
 
     /**
-     * UT-209：経路が決まった場合は Matched を返す。
+     * UT-ROUTING-009：経路が決まった場合は Matched を返す。
      * 対応：F-04、P-02（手順 4）、R-002
      *
-     * 前提条件：UT-204 と同じ登録済みの経路を使う。
+     * 前提条件：UT-ROUTING-004 と同じ登録済みの経路を使う。
      * 操作手順：resolve に、パス `/api/session/logout`、メソッド `POST` を渡す。
      * 期待される結果：
      *   - 判定結果の種類は Matched である。
@@ -79,10 +79,10 @@ final class RouteResolverTest extends TestCase
     }
 
     /**
-     * UT-210：メソッドの比較は大文字と小文字を変換しない。
+     * UT-ROUTING-010：メソッドの比較は大文字と小文字を変換しない。
      * 対応：F-04（メソッドの比較は完全一致）
      *
-     * 前提条件：UT-204 と同じ登録済みの経路を使う。
+     * 前提条件：UT-ROUTING-004 と同じ登録済みの経路を使う。
      * 操作手順：resolve に、パス `/api/reports`、メソッド `get`（小文字）を渡す。
      * 期待される結果：判定結果の種類は MethodNotAllowed である（GET に変換しない）。
      */

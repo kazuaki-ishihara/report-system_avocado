@@ -10,12 +10,12 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * 単体テスト：要求のパスの取り出し（F-07）
- * 設計：テスト設計 単体（UT-212、UT-213）
+ * 設計：テスト設計 単体（UT-ROUTING-012、UT-ROUTING-013）
  */
 final class RequestPathTest extends TestCase
 {
     /**
-     * UT-212：クエリ文字列を除いたパスを返す。
+     * UT-ROUTING-012：クエリ文字列を除いたパスを返す。
      * 対応：F-07、P-01（手順 1）
      *
      * 前提条件：なし。
@@ -30,7 +30,7 @@ final class RequestPathTest extends TestCase
     }
 
     /**
-     * UT-212 の入力データ：クエリ文字列の除去の一覧。
+     * UT-ROUTING-012 の入力データ：クエリ文字列の除去の一覧。
      * 各要素は、入力の URI と期待されるパスの順。
      *
      * @return array<string, array{string, string}>
@@ -44,7 +44,7 @@ final class RequestPathTest extends TestCase
     }
 
     /**
-     * UT-213：パスは変換せず、取り出せない場合は斜線を返す。
+     * UT-ROUTING-013：パスは変換せず、取り出せない場合は斜線を返す。
      * 対応：F-07、P-01、T-02、B-1
      *
      * 前提条件：なし。
@@ -68,7 +68,7 @@ final class RequestPathTest extends TestCase
     }
 
     /**
-     * UT-213 の入力データ：変換しない値の一覧。
+     * UT-ROUTING-013 の入力データ：変換しない値の一覧。
      * 各要素は、入力の URI と期待される値の順。
      *
      * @return array<string, array{string, string}>
