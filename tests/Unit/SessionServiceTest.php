@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * セッション機能の処理（F-04 SessionService）の単体テスト。
  *
- * 設計：docs/features/session/test-design-unit.md（UT-107〜UT-114、UT-116、UT-117）
+ * 設計：docs/features/session/test-design-unit.md（UT-SESSION-007〜UT-SESSION-014、UT-SESSION-016、UT-SESSION-017）
  * 方式：SessionRepository は差し替え（テストダブル）で置き換える。DB には接続しない。
  *       SessionToken は実物を使う（乱数とハッシュの計算のみで、DB を使わないため）。
  *       時刻は固定した JstClock を使う。現在時刻は 2026-12-24 10:00:00（JST）とする。
@@ -27,7 +27,7 @@ final class SessionServiceTest extends TestCase
     private const COOKIE = 'cookie-value-for-test';
 
     /**
-     * UT-107：ログイン中に再度ログインしようとすると拒否する。
+     * UT-SESSION-007：ログイン中に再度ログインしようとすると拒否する。
      * 対応：P-02（手順 1）、R-006、F-04、F-05
      *
      * 前提条件：Cookie に有効なセッション ID があり、find が last_operated_at が現在時刻の 1 分前の行を返す。
@@ -48,7 +48,7 @@ final class SessionServiceTest extends TestCase
     }
 
     /**
-     * UT-108：ログインでセッションを作成する（Cookie がない場合）。
+     * UT-SESSION-008：ログインでセッションを作成する（Cookie がない場合）。
      * 対応：P-02（手順 2〜6）、A-1、F-04、F-03
      *
      * 前提条件：Cookie がない。SessionRepository の insert は記録のみ行う。
@@ -85,7 +85,7 @@ final class SessionServiceTest extends TestCase
     }
 
     /**
-     * UT-109：CSRF 照合（一致）。
+     * UT-SESSION-009：CSRF 照合（一致）。
      * 対応：P-03、R-002、F-04
      *
      * 前提条件：$session は csrfToken が "c1" の有効なセッションを表す。
@@ -100,7 +100,7 @@ final class SessionServiceTest extends TestCase
     }
 
     /**
-     * UT-110：CSRF 照合（不一致・欠落）。
+     * UT-SESSION-010：CSRF 照合（不一致・欠落）。
      * 対応：P-03、K-01、S-07、F-04
      *
      * 前提条件：$session は csrfToken が "c1" の有効なセッションを表す。
@@ -125,7 +125,7 @@ final class SessionServiceTest extends TestCase
     }
 
     /**
-     * UT-111：期限の境界（ちょうど 60 分は有効）。
+     * UT-SESSION-011：期限の境界（ちょうど 60 分は有効）。
      * 対応：P-01（手順 3）、R-007、Q-006、S-05、F-04
      *
      * 前提条件：現在時刻は固定値 T（2026-12-24 10:00:00）。find が last_operated_at = T − 60 分の行を返す。
@@ -142,7 +142,7 @@ final class SessionServiceTest extends TestCase
     }
 
     /**
-     * UT-112：期限切れ（60 分を超える）。
+     * UT-SESSION-012：期限切れ（60 分を超える）。
      * 対応：P-01（手順 3）、A-6、S-06、F-04
      *
      * 前提条件：現在時刻は固定値 T。find が last_operated_at = T − 60 分 1 秒の行を返す。
@@ -163,7 +163,7 @@ final class SessionServiceTest extends TestCase
     }
 
     /**
-     * UT-113：有効な確認で最終操作日時を更新する。
+     * UT-SESSION-013：有効な確認で最終操作日時を更新する。
      * 対応：P-01（手順 4、5）、A-4、F-04
      *
      * 前提条件：現在時刻は固定値 T。find が last_operated_at = T − 10 分の行を返す。
@@ -184,7 +184,7 @@ final class SessionServiceTest extends TestCase
     }
 
     /**
-     * UT-114：確認の戻り値。
+     * UT-SESSION-014：確認の戻り値。
      * 対応：P-01（手順 6）、T-04、F-04
      *
      * 前提条件：find が user_id = 2、csrf_token = "c1"、有効な最終操作日時の行を返す。
@@ -203,7 +203,7 @@ final class SessionServiceTest extends TestCase
     }
 
     /**
-     * UT-116：ログアウト（Cookie なし、または有効なセッション）。
+     * UT-SESSION-016：ログアウト（Cookie なし、または有効なセッション）。
      * 対応：P-04、F-04、F-06
      *
      * 前提条件：
@@ -235,7 +235,7 @@ final class SessionServiceTest extends TestCase
     }
 
     /**
-     * UT-117：ログアウト（CSRF 不一致）。
+     * UT-SESSION-017：ログアウト（CSRF 不一致）。
      * 対応：P-04（K-02）、S-07、F-04
      *
      * 前提条件：有効なセッションがあり、csrf_token は "c1" である。
