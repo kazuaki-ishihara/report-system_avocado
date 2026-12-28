@@ -14,9 +14,9 @@
 | テストフレームワーク | PHPUnit 11.5 系（`composer.json` の `require-dev`） |
 
 現時点の確認状況：
-- 検証済み：PHP 8.5.4（CLI）、Composer 2.9.5、PHPUnit 11.5.58 の環境で単体テストを実行した。
+- 検証済み：PHP 8.5.4（CLI）、Composer 2.9.5、PHPUnit 11.5.58 の環境で、`composer test:unit`（105 件、OK）と `composer test:integration`（42 件、OK）を実行した（2026-12-28、ブランチ feature/session-test-review）。
 - 標準手順：テストは、人がローカル PC で実行する（未確定事項 T-03 回答済み）。
-- 未検証：ローカル PC の PHP 8.3 での `composer test:unit`、`composer test:integration`、`composer test:all`、`composer analyse`、`composer format:check` の実行結果は未記録。
+- 未検証：PHP 8.3 での `composer test:unit`、`composer test:integration`、`composer test:all`、`composer analyse`、`composer format:check` の実行結果は未記録。`composer test:all`、`composer analyse`、`composer format:check` は PHP 8.5.4 でも未実行。
 
 ## 2. テストの種類と配置
 
@@ -77,3 +77,4 @@
 | 7 | 2026-12-24 | §2 にセッション機能の Cookie 属性の確認方法（G-02 案A）を追加。§5 に T-08（Secure 付き Cookie の HTTP での保存、未確認）を追加 | kazuaki-ishihara |
 | 8 | 2026-12-26 | テストの種類を単体、機能内結合、機能間結合に変更。§2 の表を更新（テスト番号の列を追加。新規は IT-IN-xxx、IT-CR-xxx。既存の FT-xxx と IT-xxx は変更しない）。§2 に機能間結合テストの実施ブランチを追加。§5 に T-09 を追加 | kazuaki-ishihara |
 | 9 | 2026-12-28 | 既存の IT-xxx を IT-IN-xxx に振り直すことを認める（§2 の PHP の行）。`.claude/rules/test-design.md` の番号規定を同じ内容に改訂。振り直しは設計文書、テストコード、本書を同じ変更で行う。版 8 の「既存の IT-xxx は変更しない」を改訂 | kazuaki-ishihara |
+| 10 | 2026-12-28 | §1 の確認状況を更新。PHP 8.5.4 で `composer test:unit`（105 件、OK）と `composer test:integration`（42 件、OK）の成功を記録し、未検証の項目を整理 | kazuaki-ishihara |
