@@ -25,7 +25,7 @@
 | 種類 | 置き場所 | テスト番号 | 状態 |
 |---|---|---|---|
 | 単体テスト | `tests/Unit/` | UT-<機能識別子>-xxx | 定義済み |
-| 機能内結合テスト（PHP） | `tests/Integration/` | 新規は IT-IN-xxx。既存の IT-xxx は変更しない | 定義済み |
+| 機能内結合テスト（PHP） | `tests/Integration/` | 新規は IT-IN-xxx。既存の IT-xxx は IT-IN-xxx に振り直してよい（振り直す場合は設計文書、テストコード、本書を同じ変更で直す） | 定義済み |
 | 機能内結合テスト（Playwright） | `tests/Feature/` | 新規は IT-IN-xxx。既存の FT-xxx は変更しない。人がローカル PC で実行し、CI では実行しない | 定義済み |
 | 機能間結合テスト | 未定（T-09） | IT-CR-xxx | 未定（T-09） |
 
@@ -76,3 +76,4 @@
 | 6 | 2026-12-23 | 実行コマンドの重複を削除（§2 の実行方法の列、§2 の `composer test:all` の説明、§4 のコマンド名）。実行コマンドと手順は `docs/test-procedure.md` に定める | kazuaki-ishihara |
 | 7 | 2026-12-24 | §2 にセッション機能の Cookie 属性の確認方法（G-02 案A）を追加。§5 に T-08（Secure 付き Cookie の HTTP での保存、未確認）を追加 | kazuaki-ishihara |
 | 8 | 2026-12-26 | テストの種類を単体、機能内結合、機能間結合に変更。§2 の表を更新（テスト番号の列を追加。新規は IT-IN-xxx、IT-CR-xxx。既存の FT-xxx と IT-xxx は変更しない）。§2 に機能間結合テストの実施ブランチを追加。§5 に T-09 を追加 | kazuaki-ishihara |
+| 9 | 2026-12-28 | 既存の IT-xxx を IT-IN-xxx に振り直すことを認める（§2 の PHP の行）。`.claude/rules/test-design.md` の番号規定を同じ内容に改訂。振り直しは設計文書、テストコード、本書を同じ変更で行う。版 8 の「既存の IT-xxx は変更しない」を改訂 | kazuaki-ishihara |
