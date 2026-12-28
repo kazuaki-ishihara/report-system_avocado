@@ -36,7 +36,7 @@
 - 単体テストは、データベースに接続しない。
 - 機能内結合テスト（PHP）は、SQLite（PDO）を使う想定である。PHP の `pdo_sqlite` 拡張が必要になる。
 - 機能内結合テスト（Playwright）のテスト用 DB（仮案）：テスト用 DB は `database/feature-test.sqlite` とし、テスト開始時と各テストの前に、`database/schema.sql` から作り直す（行は入れない）。テストの前提（空の DB がある状態）は共通処理で用意し、テストケースの中でスキーマを作らない。テストの中で DB に行を入れる場合は、テスト項目の前提条件に従って投入する。
-- セッション機能の Cookie の属性（Path、HttpOnly、Secure、SameSite、有効期限なし）は、単体テスト（UT-SESSION-003、UT-SESSION-005）と結合テスト（IT-104）で Set-Cookie ヘッダにより確認する。ブラウザへの保存と、ログイン状態の確認は機能内結合テスト（Playwright）で行う（セッション機能の G-02 案A）。
+- セッション機能の Cookie の属性（Path、HttpOnly、Secure、SameSite、有効期限なし）は、単体テスト（UT-SESSION-003、UT-SESSION-005）と結合テスト（IT-IN-SESSION-004）で Set-Cookie ヘッダにより確認する。ブラウザへの保存と、ログイン状態の確認は機能内結合テスト（Playwright）で行う（セッション機能の G-02 案A）。
 
 ## 3. 依存ライブラリの管理
 
