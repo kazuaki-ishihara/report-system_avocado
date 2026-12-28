@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * 方式：SessionCookie に記録用の送信処理（callable）を渡し、送信処理に渡された
  *       名前、値、オプションを確認する（program-design 版 3 の T-07）。
  *       CLI では headers_list() で Set-Cookie を取得できないため、この方式とする。
- *       実際の Set-Cookie の出力は結合テスト IT-104 で確認する。
+ *       実際の Set-Cookie の出力は結合テスト IT-IN-SESSION-004 で確認する。
  */
 final class SessionCookieTest extends TestCase
 {

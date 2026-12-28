@@ -70,12 +70,12 @@
 
 - 送信処理 `$sender` の形式は `callable(string $name, string $value, array $options): bool` とする。`$options` のキーは `path`、`secure`、`httponly`、`samesite` とし、有効期限を指定する場合のみ `expires` を含める。
 - `$sender` が null の場合は、PHP の標準関数 `setcookie` を使う。
-- 単体テストでは、`$sender` に記録用の処理を渡して、名前・値・属性を確認する。応答ヘッダへの実際の出力は結合テスト（IT-104）で確認する。
+- 単体テストでは、`$sender` に記録用の処理を渡して、名前・値・属性を確認する。応答ヘッダへの実際の出力は結合テスト（IT-IN-SESSION-004）で確認する。
 
 送信処理をコンストラクタで受け取る理由（仮案 T-07）：
 
 - 単体テストで Cookie の名前・値・属性を確認するため。CLI で実行する PHPUnit では、`setcookie` が出力した Set-Cookie を `headers_list()` で取得できない。そのため、送信処理を差し替えられるようにする（test-design-unit 版 4 の UT-SESSION-003、UT-SESSION-005 の確認方法と対応する）。
-- 単体テストと結合テストの確認範囲を分けるため。属性の決定は本クラスが行い、単体テストは送信処理に渡される内容を確認する。実際の応答ヘッダは IT-104 で確認する。
+- 単体テストと結合テストの確認範囲を分けるため。属性の決定は本クラスが行い、単体テストは送信処理に渡される内容を確認する。実際の応答ヘッダは IT-IN-SESSION-004 で確認する。
 - 本番の動作を変えないため。既定値を null（`setcookie`）とし、本番のコードは引数を渡さずに従来どおり `setcookie` を使う。
 - 依存先の渡し方をそろえるため。F-06 も依存先（SessionService、SessionCookie、JsonResponse）をコンストラクタで受け取る（3.8）。
 
@@ -275,3 +275,4 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | 6 | 2026-12-25 | F-06 は SessionAlreadyActiveException だけを 409 にし、RuntimeException 全般は捕まえないことを 3.5 に明記する（PDOException などが含まれるため） | kazuaki-ishihara |
 | 7 | 2026-12-25 | 409 への変換を F-06 から login 機能の Controller に移す（案 B）。3.5 と 3.8 を変更し、冒頭の対応表の 5. の行を更新する | kazuaki-ishihara |
 | 8 | 2026-12-27 | 単体テストの番号を機能識別子付きの形式に変更する（UT-103、UT-105 を UT-SESSION-003、UT-SESSION-005）。3.1 と T-07 の参照を更新する | kazuaki-ishihara |
+| 9 | 2026-12-28 | 結合テストの番号を IT-IN-SESSION 形式に変更する（IT-104 を IT-IN-SESSION-004）。3.1 と T-07 の参照を更新する | kazuaki-ishihara |

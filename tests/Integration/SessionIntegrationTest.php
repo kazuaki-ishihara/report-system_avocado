@@ -20,19 +20,19 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * 結合テスト：セッション（SessionService、SessionRepository、SessionCookie、SessionController、Connection、JsonResponse）
- * 設計：テスト設計（結合）IT-101 〜 IT-117（機能内結合テスト設計 版 4）
+ * 設計：テスト設計（結合）IT-IN-SESSION-001 〜 IT-IN-SESSION-017（機能内結合テスト設計 版 5）
  *
  * 方式：
  * - DB は、テストごとに作る一時ファイル（SQLite）を使う。Connection::open で schema.sql から作る。
- * - IT-101〜IT-105 は、PHP のクラスを直接呼ぶ。
- * - IT-106〜IT-117 は、SessionController の state と logout を直接呼ぶ（HTTP は使わない、組み込みサーバーは起動しない）。
+ * - IT-IN-SESSION-001〜IT-IN-SESSION-005 は、PHP のクラスを直接呼ぶ。
+ * - IT-IN-SESSION-006〜IT-IN-SESSION-017 は、SessionController の state と logout を直接呼ぶ（HTTP は使わない、組み込みサーバーは起動しない）。
  *   応答は F-09 の戻り値（status、headers、body）で確認する。
  * - Cookie の送信は、SessionCookie の送信処理（$sender）に記録する関数を渡して確認する。
- *   IT-104 は SessionCookie::setValue、IT-109 と IT-114 は logout 内の expire の呼び出しを確認する。
+ *   IT-IN-SESSION-004 は SessionCookie::setValue、IT-IN-SESSION-009 と IT-IN-SESSION-014 は logout 内の expire の呼び出しを確認する。
  * - 最終操作日時を過去へずらす操作は、テストの前提として PDO で直接行う。
- * - 例外時のエラー出力（error_log）は、テスト用の一時ファイルへ向ける（IT-117）。
+ * - 例外時のエラー出力（error_log）は、テスト用の一時ファイルへ向ける（IT-IN-SESSION-017）。
  *
- * 注意：IT-107 は「ちょうど60分」を秒まで合わせるため、秒の境界をまたぐと結果が変わる可能性がある。
+ * 注意：IT-IN-SESSION-007 は「ちょうど60分」を秒まで合わせるため、秒の境界をまたぐと結果が変わる可能性がある。
  */
 final class SessionIntegrationTest extends TestCase
 {
@@ -71,11 +71,11 @@ final class SessionIntegrationTest extends TestCase
     }
 
     // ------------------------------------------------------------------
-    // テーブル定義・保存（IT-101〜IT-103）
+    // テーブル定義・保存（IT-IN-SESSION-001〜IT-IN-SESSION-003）
     // ------------------------------------------------------------------
 
     /**
-     * IT-101：schema.sql を2回実行しても失敗せず、sessions の定義が設計どおりになる。
+     * IT-IN-SESSION-001：schema.sql を2回実行しても失敗せず、sessions の定義が設計どおりになる。
      * 対応：F-10、3.1、K-03、F-08
      * 前提条件：DB ファイルがない（一時パスを作ってから削除しておく）。
      * 操作手順：Connection::open で schema.sql を読んで接続する。同じ DB に、もう一度 Connection::open を実行する。
@@ -85,7 +85,7 @@ final class SessionIntegrationTest extends TestCase
      *   csrf_token TEXT NOT NULL、created_at TEXT NOT NULL、last_operated_at TEXT NOT NULL と一致する。
      * - 同じ DB の reports テーブルの定義は変わらない。
      */
-    public function testIT101SchemaCanRunTwiceAndSessionsTableMatchesDesign(): void
+    public function testITINSESSION001SchemaCanRunTwiceAndSessionsTableMatchesDesign(): void
     {
         $path = $this->newTempPath();
         $pdo = Connection::open($path, self::SCHEMA_PATH);
@@ -104,7 +104,7 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-102：SessionRepository の insert、find、touch、delete が設計どおりに動く。
+     * IT-IN-SESSION-002：SessionRepository の insert、find、touch、delete が設計どおりに動く。
      * 対応：F-03、F-10
      * 前提条件：sessions テーブルが空である。
      * 操作手順：insert → find → touch → find → delete → find の順に行う。最後に行数を数える。
@@ -113,7 +113,7 @@ final class SessionIntegrationTest extends TestCase
      * - touch 後の find で、last_operated_at が新しい値に変わっている。
      * - delete 後の find は null を返し、行数は 0 である。
      */
-    public function testIT102RepositoryInsertFindTouchDeleteWork(): void
+    public function testITINSESSION002RepositoryInsertFindTouchDeleteWork(): void
     {
         $pdo = Connection::open($this->newTempPath(), self::SCHEMA_PATH);
         $repository = new SessionRepository($pdo);
@@ -138,7 +138,7 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-103：sessions には Cookie の値そのものではなく、そのハッシュ（SHA-256）だけが保存される。
+     * IT-IN-SESSION-003：sessions には Cookie の値そのものではなく、そのハッシュ（SHA-256）だけが保存される。
      * 対応：A-1、3.2、F-03
      * 前提条件：sessions テーブルが空である。
      * 操作手順：SessionService::create(2, null) を呼び、戻り値の Cookie 値を得る。sessions の session_hash を直接読む。
@@ -146,7 +146,7 @@ final class SessionIntegrationTest extends TestCase
      * - session_hash は、Cookie 値の SHA-256（64 文字の16進数）と一致する。
      * - session_hash は、Cookie 値と一致しない。
      */
-    public function testIT103OnlyHashOfSessionIdIsStored(): void
+    public function testITINSESSION003OnlyHashOfSessionIdIsStored(): void
     {
         $pdo = Connection::open($this->newTempPath(), self::SCHEMA_PATH);
 
@@ -160,11 +160,11 @@ final class SessionIntegrationTest extends TestCase
     }
 
     // ------------------------------------------------------------------
-    // ログイン（IT-104、IT-105）
+    // ログイン（IT-IN-SESSION-004、IT-IN-SESSION-005）
     // ------------------------------------------------------------------
 
     /**
-     * IT-104：ログイン時に発行される Cookie の属性が設計どおりになる。
+     * IT-IN-SESSION-004：ログイン時に発行される Cookie の属性が設計どおりになる。
      * 対応：2.（Cookie の属性）、Q-101、R-001、R-003、F-01、G-02
      * 前提条件：Cookie がない。sessions は空である。
      * 操作手順：SessionService::create(2, null) を呼ぶ。戻り値の cookieValue を、記録する送信関数を渡した
@@ -174,7 +174,7 @@ final class SessionIntegrationTest extends TestCase
      * - 属性に path=/、httponly、secure、samesite=Lax を含む。expires と max-age を含まない。
      * - sessions に 1 行追加されている。
      */
-    public function testIT104LoginSetsCookieWithDesignedAttributes(): void
+    public function testITINSESSION004LoginSetsCookieWithDesignedAttributes(): void
     {
         $pdo = Connection::open($this->newTempPath(), self::SCHEMA_PATH);
         $cookieValue = (string) $this->service($pdo)->create(2, null)['cookieValue'];
@@ -197,7 +197,7 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-105：ログイン中に別のログインを行うと拒否され、既存のセッションは変わらない。
+     * IT-IN-SESSION-005：ログイン中に別のログインを行うと拒否され、既存のセッションは変わらない。
      * 対応：P-02（手順 1）、R-006、5.（409）
      * 前提条件：SessionService::create(2, null) で作成したセッションがあり、その Cookie 値を持つ。
      * 操作手順：SessionService::create(3, 既存の Cookie 値) を呼ぶ。
@@ -205,7 +205,7 @@ final class SessionIntegrationTest extends TestCase
      * - SessionAlreadyActiveException が投げられる。409 の本文（「すでにログインしています。…」）は F-06 が作るため、このテストでは確認しない。
      * - sessions は 1 行のままで、user_id は 2 である。
      */
-    public function testIT105LoginWhileActiveIsRejectedAndSessionUnchanged(): void
+    public function testITINSESSION005LoginWhileActiveIsRejectedAndSessionUnchanged(): void
     {
         $pdo = Connection::open($this->newTempPath(), self::SCHEMA_PATH);
         $service = $this->service($pdo);
@@ -224,20 +224,20 @@ final class SessionIntegrationTest extends TestCase
     }
 
     // ------------------------------------------------------------------
-    // 状態の確認（IT-106〜IT-108、IT-116）
+    // 状態の確認（IT-IN-SESSION-006〜IT-IN-SESSION-008、IT-IN-SESSION-016）
     // ------------------------------------------------------------------
 
     /**
-     * IT-106：状態の確認で、ログイン状態と CSRF トークンを返し、最終操作日時を延長する。
+     * IT-IN-SESSION-006：状態の確認で、ログイン状態と CSRF トークンを返し、最終操作日時を延長する。
      * 対応：P-05、P-01（手順 4〜6）、T-01、T-04、A-4、R-005、5.（200）
-     * 前提条件：ログイン済み（IT-104 と同じ方法で作成）。last_operated_at は現在時刻の 10 分前に直接設定する。
+     * 前提条件：ログイン済み（IT-IN-SESSION-004 と同じ方法で作成）。last_operated_at は現在時刻の 10 分前に直接設定する。
      * 操作手順：SessionController::state に Cookie 値を渡して呼ぶ。続けて、同じ Cookie 値でもう一度呼ぶ。
      * 期待される結果：
      * - status は 200 で、body は user_id = 2、csrf_token（64 文字）を含む。
      * - sessions の last_operated_at が現在時刻に更新されている。
      * - 同じ Cookie 値でもう一度呼んでも status は 200 である。
      */
-    public function testIT106StateCheckReturnsUserAndExtendsLastOperated(): void
+    public function testITINSESSION006StateCheckReturnsUserAndExtendsLastOperated(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
@@ -262,13 +262,13 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-107：最終操作日時からちょうど 60 分経過している場合は、まだ有効である。
+     * IT-IN-SESSION-007：最終操作日時からちょうど 60 分経過している場合は、まだ有効である。
      * 対応：P-01（手順 3）、R-007、Q-006、S-05
      * 前提条件：ログイン済み。last_operated_at を現在時刻の 60 分前（秒まで一致）に直接設定する。
      * 操作手順：SessionController::state に Cookie 値を渡して呼ぶ。
      * 期待される結果：status は 200 である。
      */
-    public function testIT107ExactlySixtyMinutesIsStillValid(): void
+    public function testITINSESSION007ExactlySixtyMinutesIsStillValid(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
@@ -281,7 +281,7 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-108：最終操作日時から 60 分 1 秒を超えていると、期限切れとして扱われる。
+     * IT-IN-SESSION-008：最終操作日時から 60 分 1 秒を超えていると、期限切れとして扱われる。
      * 対応：P-01（手順 3）、R-007、A-6、S-06、5.（401）
      * 前提条件：ログイン済み。last_operated_at を現在時刻の 60 分 1 秒前に直接設定する。
      * 操作手順：SessionController::state に Cookie 値を渡して呼ぶ。
@@ -289,7 +289,7 @@ final class SessionIntegrationTest extends TestCase
      * - status は 401 で、body の message は「ログインしてください。」である。
      * - sessions から該当する行が削除されている。
      */
-    public function testIT108SixtyMinutesOneSecondIsExpired(): void
+    public function testITINSESSION008SixtyMinutesOneSecondIsExpired(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
@@ -304,13 +304,13 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-116：Cookie なしで状態を確認すると、401 になる（CSRF の照合は行わない）。
+     * IT-IN-SESSION-016：Cookie なしで状態を確認すると、401 になる（CSRF の照合は行わない）。
      * 対応：P-05（手順 1）、P-01（手順 1）、5.（401）、K-04
      * 前提条件：sessions は空である。
      * 操作手順：SessionController::state に null（Cookie なし）を渡して呼ぶ。
      * 期待される結果：status は 401 で、body の message は「ログインしてください。」である。
      */
-    public function testIT116StateCheckWithoutCookieReturns401(): void
+    public function testITINSESSION016StateCheckWithoutCookieReturns401(): void
     {
         $path = $this->createDbFile();
         $calls = [];
@@ -322,11 +322,11 @@ final class SessionIntegrationTest extends TestCase
     }
 
     // ------------------------------------------------------------------
-    // ログアウト（IT-109〜IT-115）
+    // ログアウト（IT-IN-SESSION-009〜IT-IN-SESSION-015）
     // ------------------------------------------------------------------
 
     /**
-     * IT-109：CSRF トークンが一致するログアウトは、セッションを削除し、Cookie を失効させる。
+     * IT-IN-SESSION-009：CSRF トークンが一致するログアウトは、セッションを削除し、Cookie を失効させる。
      * 対応：P-04、P-03、K-02、K-01、T-02
      * 前提条件：ログイン済み。csrf_token を取得している。
      * 操作手順：SessionController::logout に Cookie 値と csrf_token（トークンの値）を渡して呼ぶ。
@@ -335,7 +335,7 @@ final class SessionIntegrationTest extends TestCase
      * - sessions から該当する行が削除されている。
      * - 記録された送信内容は、名前 avocado_session、値は空、expires が 1（Unix 時刻 1）である。
      */
-    public function testIT109LogoutWithMatchingCsrfDeletesSessionAndExpiresCookie(): void
+    public function testITINSESSION009LogoutWithMatchingCsrfDeletesSessionAndExpiresCookie(): void
     {
         $path = $this->newTempPath();
         [$cookie, $csrf] = $this->loggedInCookie($path, 2);
@@ -354,7 +354,7 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-110：CSRF トークンが一致しないログアウトは、403 になり、セッションも Cookie も変わらない。
+     * IT-IN-SESSION-010：CSRF トークンが一致しないログアウトは、403 になり、セッションも Cookie も変わらない。
      * 対応：P-03、K-01、S-07、S-08、5.（403）
      * 前提条件：ログイン済み。
      * 操作手順：SessionController::logout に Cookie 値と、誤った csrf_token（64 文字の 0）を渡して呼ぶ。
@@ -363,7 +363,7 @@ final class SessionIntegrationTest extends TestCase
      * - sessions の行は削除されず、last_operated_at も変わらない。
      * - Cookie の失効（送信の記録）は行わない。
      */
-    public function testIT110LogoutWithWrongCsrfReturns403AndKeepsSession(): void
+    public function testITINSESSION010LogoutWithWrongCsrfReturns403AndKeepsSession(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
@@ -381,13 +381,13 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-111：csrf_token がないログアウトは、IT-110 と同じく 403 になる。
+     * IT-IN-SESSION-011：csrf_token がないログアウトは、IT-IN-SESSION-010 と同じく 403 になる。
      * 対応：P-03（手順 1）、K-01、5.（403）
      * 前提条件：ログイン済み。
      * 操作手順：SessionController::logout に Cookie 値と null（csrf_token なし）を渡して呼ぶ。
      * 期待される結果：status は 403 で、body の message は CSRF 不一致と同じである。行は残り、Cookie は失効しない。
      */
-    public function testIT111LogoutWithoutCsrfHeaderReturns403(): void
+    public function testITINSESSION011LogoutWithoutCsrfHeaderReturns403(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
@@ -402,7 +402,7 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-112：ログアウトは、そのセッションだけを削除し、同じ利用者の別のセッションは残す。
+     * IT-IN-SESSION-012：ログアウトは、そのセッションだけを削除し、同じ利用者の別のセッションは残す。
      * 対応：P-04、R-004、T-02
      * 前提条件：利用者 2 のセッション A と、利用者 2 のセッション B（別の Cookie 値）の 2 つがある。
      * 操作手順：セッション A の Cookie 値と csrf_token で SessionController::logout を呼ぶ。
@@ -411,7 +411,7 @@ final class SessionIntegrationTest extends TestCase
      * - 1 つ目の status は 200 である。A の行は削除され、B の行は残っている。
      * - 2 つ目の status は 200 で、B の csrf_token は変わらない。
      */
-    public function testIT112LogoutDeletesOnlyThatSession(): void
+    public function testITINSESSION012LogoutDeletesOnlyThatSession(): void
     {
         $path = $this->newTempPath();
         $pdo = Connection::open($path, self::SCHEMA_PATH);
@@ -434,13 +434,13 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-113：Cookie がないログアウトは、200 を返し、他のセッションを削除しない。
+     * IT-IN-SESSION-013：Cookie がないログアウトは、200 を返し、他のセッションを削除しない。
      * 対応：P-04（手順 1）、R-004
      * 前提条件：sessions に、別の Cookie 値の有効なセッションが 1 行ある。
      * 操作手順：SessionController::logout に null（Cookie なし）と null を渡して呼ぶ。
      * 期待される結果：status は 200 である。sessions の行数は変わらない。
      */
-    public function testIT113LogoutWithoutCookieKeepsOtherSessions(): void
+    public function testITINSESSION013LogoutWithoutCookieKeepsOtherSessions(): void
     {
         $path = $this->newTempPath();
         $pdo = Connection::open($path, self::SCHEMA_PATH);
@@ -454,7 +454,7 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-114：期限切れの Cookie でのログアウトは、CSRF を照合せず、200 を返して Cookie を失効させる。
+     * IT-IN-SESSION-014：期限切れの Cookie でのログアウトは、CSRF を照合せず、200 を返して Cookie を失効させる。
      * 対応：P-04（手順 2）
      * 前提条件：ログイン済み。last_operated_at を 60 分 1 秒前に直接設定する。
      * 操作手順：csrf_token を渡さず（null）、期限切れの Cookie 値で SessionController::logout を呼ぶ。
@@ -463,7 +463,7 @@ final class SessionIntegrationTest extends TestCase
      * - 記録された送信内容は、名前 avocado_session、値は空、expires が 1（Unix 時刻 1）である。
      * - CSRF の照合を行わない（csrf_token なしでも 403 にならない）。
      */
-    public function testIT114LogoutWithExpiredCookieSkipsCsrfAndExpiresCookie(): void
+    public function testITINSESSION014LogoutWithExpiredCookieSkipsCsrfAndExpiresCookie(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
@@ -481,13 +481,13 @@ final class SessionIntegrationTest extends TestCase
     }
 
     /**
-     * IT-115：ログアウト後に、ログアウト前の Cookie 値を使うと 401 になる。
+     * IT-IN-SESSION-015：ログアウト後に、ログアウト前の Cookie 値を使うと 401 になる。
      * 対応：P-04（手順 2、3）、P-01（手順 2）、R-004
-     * 前提条件：IT-109 と同じ操作（CSRF 一致のログアウト）を行った後である。
+     * 前提条件：IT-IN-SESSION-009 と同じ操作（CSRF 一致のログアウト）を行った後である。
      * 操作手順：ログアウト前の Cookie 値で SessionController::state を呼ぶ。
      * 期待される結果：status は 401 である（行は削除済み）。
      */
-    public function testIT115SameCookieAfterLogoutReturns401(): void
+    public function testITINSESSION015SameCookieAfterLogoutReturns401(): void
     {
         $path = $this->newTempPath();
         [$cookie, $csrf] = $this->loggedInCookie($path, 2);
@@ -502,11 +502,11 @@ final class SessionIntegrationTest extends TestCase
     }
 
     // ------------------------------------------------------------------
-    // 例外（IT-117）
+    // 例外（IT-IN-SESSION-017）
     // ------------------------------------------------------------------
 
     /**
-     * IT-117：予期しない例外が起きると、500 を返し、詳細は本文に出さず、error_log に記録する。
+     * IT-IN-SESSION-017：予期しない例外が起きると、500 を返し、詳細は本文に出さず、error_log に記録する。
      * 対応：T-03、3.8
      * 前提条件：ログイン済みの Cookie を作成してから、sessions テーブルを削除する（DB 障害を再現する）。
      *           error_log の出力先は、テスト用の一時ファイルに変更する（テスト後に元へ戻す）。
@@ -516,7 +516,7 @@ final class SessionIntegrationTest extends TestCase
      * - body に SQL 文、SQLSTATE、スタックトレース（Stack trace）、sessions を含まない。
      * - error_log の出力先ファイルに内容（sessions を参照できない旨）が記録されている。
      */
-    public function testIT117UnexpectedExceptionReturns500WithoutDetailsAndLogsError(): void
+    public function testITINSESSION017UnexpectedExceptionReturns500WithoutDetailsAndLogsError(): void
     {
         $path = $this->newTempPath();
         [$cookie] = $this->loggedInCookie($path, 2);
