@@ -117,3 +117,4 @@ FF-03 top.html ─ FF-04 top.js ─ FF-05 login-api.js                  │
 |---|---|---|---|
 | 1 | 2026-12-29 | 初版作成（バックエンドとフロントエンドに分けて記載。本書はファイル構成、依存関係、未確定事項、仮案を記載） | kazuaki-ishihara |
 | 2 | 2026-12-29 | T-L09 を session 設計 3.3、3.4 で確認済みとし、create が例外を投げた場合のロールバックを追記 | kazuaki-ishihara |
+| 3 | 2026-12-30 | 形式違反の状態コードを 400 に統一（program-design-backend.md の 3.1 の手順 3、処理の表を変更） | kazuaki-ishihara |
