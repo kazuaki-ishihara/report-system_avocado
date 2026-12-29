@@ -52,7 +52,7 @@
 | 項目 | 内容 |
 |---|---|
 | 目的 | Cookie の名前と属性を1か所にまとめ、設定と失効を行う。 |
-| 対応する処理 | 詳細設計 2.（Cookie）、P-02 手順 6、P-04 手順 4 |
+| 対応する処理 | 詳細設計 2.（Cookie）、P-02 手順 7、P-04 手順 4 |
 | 依存先 | 送信処理（コンストラクタで受け取る。既定は PHP の標準関数 `setcookie`。仮案 T-07） |
 | 入力 | 要求の Cookie（連想配列）、セッション識別子（設定時） |
 | 出力 | 要求から読んだ値（または null）。応答ヘッダへの Cookie の出力 |
@@ -87,7 +87,7 @@
 | 項目 | 内容 |
 |---|---|
 | 目的 | セッション識別子と CSRF トークンを生成し、ハッシュ値を求め、CSRF トークンを照合する。 |
-| 対応する処理 | P-02 手順 2〜4、P-03 手順 1〜3 |
+| 対応する処理 | P-02 手順 3〜5、P-03 手順 1〜3 |
 | 依存先 | なし |
 
 メソッド（仮案）
@@ -106,7 +106,8 @@
 
 | 処理 | 入力 | 出力 | 内容 |
 |---|---|---|---|
-| 追加 | session_hash、user_id、csrf_token、現在の日時（保存用の文字列） | なし | sessions に1件追加する。created_at と last_operated_at に同じ日時を設定する（P-02 手順 5）。 |
+| 期限切れの削除 | 基準の日時（現在の日時から 60 分前の文字列） | なし | last_operated_at が基準の日時より前の行を、すべての利用者分まとめて削除する。ちょうど 60 分前の行は残す（S-05）。1つの SQL 文で行う（P-02 手順 2）。 |
+| 追加 | session_hash、user_id、csrf_token、現在の日時（保存用の文字列） | なし | sessions に1件追加する。created_at と last_operated_at に同じ日時を設定する（P-02 手順 6）。 |
 | 検索 | session_hash | `?array`（user_id、csrf_token、last_operated_at）または null | session_hash が一致する1件を返す（P-01 手順 2）。 |
 | 最終操作日時の更新 | session_hash、現在の日時 | なし | last_operated_at を現在の日時にする（P-01 手順 5）。 |
 | 削除（1件） | session_hash | なし | session_hash が一致する1件を削除する（P-01 手順 4、P-04 手順 3）。 |
@@ -148,11 +149,12 @@ current の手順（P-01）
 create の手順（P-02）
 
 1. `$cookieValue` を渡して current を呼ぶ。有効なセッションがあれば F-05 を投げる。既存のセッションは変更しない（R-006）。
-2. F-02 の `newSessionId` でセッション識別子を作る。
-3. F-02 の `newCsrfToken` で CSRF トークンを作る。
-4. F-02 の `hash` でハッシュ値を求める。
-5. F-03 の追加を行う（user_id は `$userId`、created_at と last_operated_at は F-07 の現在日時）。
-6. セッション識別子（Cookie の値）と CSRF トークンを返す。Cookie の設定（F-01 の `setValue`）は呼び出し元（F-06、login 機能）が行う。
+2. F-03 の期限切れの削除を行う（基準の日時は F-07 の現在日時の 60 分前。G-07 の回答）。
+3. F-02 の `newSessionId` でセッション識別子を作る。
+4. F-02 の `newCsrfToken` で CSRF トークンを作る。
+5. F-02 の `hash` でハッシュ値を求める。
+6. F-03 の追加を行う（user_id は `$userId`、created_at と last_operated_at は F-07 の現在日時）。
+7. セッション識別子（Cookie の値）と CSRF トークンを返す。Cookie の設定（F-01 の `setValue`）は呼び出し元（F-06、login 機能）が行う。
 
 - 手順 1 で例外を投げた場合、F-03 への追加は行わない。
 
@@ -276,3 +278,4 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | 7 | 2026-12-25 | 409 への変換を F-06 から login 機能の Controller に移す（案 B）。3.5 と 3.8 を変更し、冒頭の対応表の 5. の行を更新する | kazuaki-ishihara |
 | 8 | 2026-12-27 | 単体テストの番号を機能識別子付きの形式に変更する（UT-103、UT-105 を UT-SESSION-003、UT-SESSION-005）。3.1 と T-07 の参照を更新する | kazuaki-ishihara |
 | 9 | 2026-12-28 | 結合テストの番号を IT-IN-SESSION 形式に変更する（IT-104 を IT-IN-SESSION-004）。3.1 と T-07 の参照を更新する | kazuaki-ishihara |
+| 10 | 2026-12-29 | G-07 の回答を反映する。F-03 に期限切れの削除を追加し、P-02 の手順 2 に期限切れの削除を追加する（以降の手順を 1 つずつ繰り下げ、3.1、3.2 の参照を更新する） | kazuaki-ishihara |
