@@ -34,7 +34,7 @@
 | B-7 失敗時、利用者 ID は残し、パスワード欄は空にする | IT-IN-UI_LOGIN-002、IT-IN-UI_LOGIN-008 |
 | SC-03 入力の検証（V-L01、V-L02） | UT-LOGIN-001、UT-LOGIN-002、UT-LOGIN-003、UT-LOGIN-006、IT-IN-LOGIN-011、IT-IN-UI_LOGIN-001 |
 | SC-03 空入力の表示（200 ではなく 400。画面は文言を表示） | IT-IN-LOGIN-011、IT-IN-UI_LOGIN-001 |
-| SC-04 ログイン成功後の表示とログアウト | IT-IN-UI_LOGIN-003、IT-IN-UI_LOGIN-004 |
+| SC-04 ログイン成功後の表示とログアウト | IT-IN-UI_LOGIN-004 |
 | SC-04 未ログインで開いた場合は SC-03 へ移動 | IT-IN-UI_LOGIN-008 |
 | L-01 ログインの手順 1（ログイン中は 409） | UT-LOGIN-020、IT-IN-LOGIN-008 |
 | L-01 手順 2（トークン不一致は 403） | UT-LOGIN-010、UT-LOGIN-021、IT-IN-LOGIN-009 |
@@ -46,7 +46,7 @@
 | L-01 応答（手順 1〜8 の結果。200、400、401、403、409） | UT-LOGIN-021、UT-LOGIN-022、IT-IN-LOGIN-003、IT-IN-LOGIN-005、IT-IN-LOGIN-008、IT-IN-LOGIN-009、IT-IN-LOGIN-011 |
 | L-02 ログイン画面の準備（トークンの発行） | UT-LOGIN-023、IT-IN-LOGIN-013 |
 | L-03 ログアウト（session の P-04 の呼び出し） | IT-IN-LOGIN-015、IT-IN-UI_LOGIN-006 |
-| L-04 ログイン状態の確認（session の P-05 の呼び出し） | IT-IN-LOGIN-016、IT-IN-UI_LOGIN-003、IT-IN-UI_LOGIN-008 |
+| L-04 ログイン状態の確認（session の P-05 の呼び出し） | IT-IN-LOGIN-016、IT-IN-UI_LOGIN-004、IT-IN-UI_LOGIN-008 |
 | K-01 テーブル名と主キー | IT-IN-LOGIN-001 |
 | K-02 パスワードのハッシュ化（password_hash、password_verify） | UT-LOGIN-007、IT-IN-LOGIN-002 |
 | K-03 停止期限は 15 分後 | UT-LOGIN-014、IT-IN-LOGIN-004 |
@@ -109,3 +109,4 @@
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-30 | 初版作成（要求 R-001〜R-010 と、詳細設計、プログラム設計の項目に対応するテストの一覧。単体 24 件、機能内結合（API）18 件、機能内結合（画面）9 件。R-010 と B-3 の矛盾は 3. に記載し、依頼者の決定で解消） | kazuaki-ishihara |
+| 2 | 2026-12-30 | 対応表の SC-04 ログイン成功後の表示とログアウト、L-04 ログイン状態の確認の対応を IT-IN-UI_LOGIN-003 から 004 へ修正 | kazuaki-ishihara |
