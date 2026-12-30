@@ -293,12 +293,12 @@
   - SessionService::current は null を返す。LoginTokenCookie::matches は true を返す。
   - LoginInputValidator::validate は null を返す（形式は正しい）。
   - LoginService::login は RuntimeException（内容は `"db down"`）を投げる double とする。
-  - error_log に相当する記録の処理は、引数を記録する double とする（テストでは差し替える）。
+  - 記録先は error_log とする。テストでは error_log の出力先を一時ファイルに向け、テストの後に元へ戻す（tests/Integration/RoutingDispatchTest.php と同じ方法）。LoginController のコンストラクタには記録先の引数を設けない。
 - 操作手順：LoginController::login(有効な本文, null, "abc", "abc") を呼ぶ。
 - 期待される結果：
   - 状態コードは 500。本文は `{"message": "ログインできませんでした。時間をおいて再度お試しください。"}`。
   - 本文に `"db down"` を含まない（例外の内容は利用者に返さない）。
-  - 記録の処理が、例外の内容を含む文字列で 1 回呼ばれる。
+  - error_log の出力先（一時ファイル）に、例外の内容 `"db down"` を含む記録がちょうど 1 件ある。
 
 ## 変更履歴
 
@@ -307,3 +307,4 @@
 | 1 | 2026-12-30 | 初版作成（単体テスト UT-LOGIN-001〜024。入力の検証（FB-03）、パスワードとトークンの処理（FB-06、FB-07）、ログインの処理（FB-02）、コントローラ（FB-01）の応答。UT-LOGIN-019 は K-05、T-L09 に対応付け（仮）。L-01 手順 3 の形式違反は 401 とする（確認待ち）） | kazuaki-ishihara |
 | 2 | 2026-12-30 | UT-LOGIN-006 の形式違反（2、3）の状態コードを 401 から 400 に変更（詳細設計 L-01 手順 3、応答表、プログラム設計バックエンド 3.1 に合わせた）。注記を更新 | kazuaki-ishihara |
 | 3 | 2026-12-31 | UT-LOGIN-019 の注記を修正。「3. の確認事項に記載」の参照先が存在しないため削除し、対応する設計項目（K-05、T-L09）を明記した。対応付けは既存の設計項目に基づくため（仮）を外した | kazuaki-ishihara |
+| 4 | 2026-12-31 | UT-LOGIN-024 の記録の方法を修正。引数を記録する double を、error_log の出力先を一時ファイルに向ける方法に変更（tests/Integration/RoutingDispatchTest.php と同じ方法。LoginController のコンストラクタは変えない） | kazuaki-ishihara |
