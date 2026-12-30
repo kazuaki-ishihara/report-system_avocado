@@ -253,8 +253,8 @@ final class LoginControllerTest extends TestCase
      * 前提条件：
      *   - セッションは無い。トークン照合は成功し、入力は正常。
      *   - LoginService::login は RuntimeException("db down") を投げる。
-     *   - 記録先：error_log の出力先を一時ファイルに向ける（仮案。テスト後に元へ戻す）。
-     *     FB-01 のコンストラクタには記録先の引数が無いため、この方法で確認する。
+     *   - 記録先：error_log の出力先を一時ファイルに向け、テスト後に元へ戻す（RoutingDispatchTest と同じ方法）。
+     *     LoginController のコンストラクタには記録先の引数を設けないため、この方法で確認する。
      * 操作手順：login(有効な本文, null, "abc", "abc") を呼ぶ。
      * 期待される結果：
      *   - 500、本文 {"message": "ログインできませんでした。時間をおいて再度お試しください。"}。
