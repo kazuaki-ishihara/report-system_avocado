@@ -233,7 +233,7 @@ final class SessionIntegrationTest extends TestCase
      * 前提条件：ログイン済み（IT-IN-SESSION-004 と同じ方法で作成）。last_operated_at は現在時刻の 10 分前に直接設定する。
      * 操作手順：SessionController::state に Cookie 値を渡して呼ぶ。続けて、同じ Cookie 値でもう一度呼ぶ。
      * 期待される結果：
-     * - status は 200 で、body は user_id = 2、csrf_token（64 文字）を含む。
+     * - status は 200 で、body は userId = 2、csrfToken（64 文字）を含む。
      * - sessions の last_operated_at が現在時刻に更新されている。
      * - 同じ Cookie 値でもう一度呼んでも status は 200 である。
      */
@@ -251,8 +251,8 @@ final class SessionIntegrationTest extends TestCase
 
         $this->assertSame(200, $result['status']);
         $json = $this->decode($result['body']);
-        $this->assertSame(2, $json['user_id'] ?? null);
-        $this->assertSame(64, strlen((string) ($json['csrf_token'] ?? '')));
+        $this->assertSame(2, $json['userId'] ?? null);
+        $this->assertSame(64, strlen((string) ($json['csrfToken'] ?? '')));
 
         $stored = $this->lastOperatedOf($path, $cookie);
         $this->assertGreaterThanOrEqual($before, $stored);
@@ -430,7 +430,7 @@ final class SessionIntegrationTest extends TestCase
 
         $state = $controller->state($cookieB);
         $this->assertSame(200, $state['status']);
-        $this->assertSame($csrfB, $this->decode($state['body'])['csrf_token'] ?? null);
+        $this->assertSame($csrfB, $this->decode($state['body'])['csrfToken'] ?? null);
     }
 
     /**
