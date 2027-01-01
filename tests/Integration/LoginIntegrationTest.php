@@ -125,11 +125,11 @@ final class LoginIntegrationTest extends TestCase
         $this->assertMatchesRegularExpression('/COLLATE\s+BINARY/i', $usersSql);
 
         // 利用者を 1 件挿入する。
-        $pdo->exec("INSERT INTO users (login_id, password_hash, is_active) VALUES ('Alice01', 'x', 1)");
+        $pdo->exec("INSERT INTO users (login_id, password_hash) VALUES ('Alice01', 'x')");
 
         // 同じ login_id をもう 1 件挿入すると、一意制約違反で失敗することを確認する。
         $this->expectException(PDOException::class);
-        $pdo->exec("INSERT INTO users (login_id, password_hash, is_active) VALUES ('Alice01', 'y', 1)");
+        $pdo->exec("INSERT INTO users (login_id, password_hash) VALUES ('Alice01', 'y')");
     }
 
     /**
@@ -1022,7 +1022,7 @@ final class LoginIntegrationTest extends TestCase
         return $controller->login($body, $sessionCookie, $headerToken, $cookieToken);
     }
 
-    /** 利用者を 1 件登録する。is_active は有効（1）。 */
+    /** 利用者を 1 件登録する。 */
     private function insertUser(PDO $pdo, string $loginId, string $password): void
     {
         $users = new UserRepository($pdo);
