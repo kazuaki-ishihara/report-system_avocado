@@ -23,7 +23,7 @@ const PHP_RESET_WITH_USER = `
 $pdo = new PDO('sqlite:' . $argv[1]);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $pdo->exec(file_get_contents($argv[2]));
-$stmt = $pdo->prepare('INSERT INTO users (login_id, password_hash, is_active) VALUES (?, ?, 1)');
+$stmt = $pdo->prepare('INSERT INTO users (login_id, password_hash) VALUES (?, ?)');
 $stmt->execute(['Alice01', password_hash($argv[3], PASSWORD_DEFAULT)]);
 `;
 
