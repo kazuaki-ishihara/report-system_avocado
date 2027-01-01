@@ -19,6 +19,9 @@ paths:
 - コーディング規約は PER Coding Style 3.1 とする。
 - PHP 8.3 固有の機能は、可読性と本番環境との互換性を確認してから使う。
 - React は使用しない。
+- 名前の付け方は、次のとおりとする。
+  - JSON の応答とリクエストのキー、PHP の配列のキー、プロパティ名は camelCase（例：`userId`、`loginId`、`csrfToken`）とする。
+  - DB の列名（SQL の列名と別名を含む）は snake_case（例：`user_id`、`csrf_token`）とする。PHP で DB の行を読むときは、camelCase に変換してから使う。
 
 ## SQLite の書き込み
 
