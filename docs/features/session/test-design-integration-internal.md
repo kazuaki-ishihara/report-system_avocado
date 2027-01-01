@@ -65,7 +65,7 @@
 - 前提条件：ログイン済み（IT-IN-SESSION-004 と同じ方法で作成）。last_operated_at は現在時刻の 10 分前に直接設定する。
 - 操作手順：SessionController::state に Cookie の値を渡して呼ぶ。
 - 期待される結果：
-  - status は 200 で、body は user_id = 2、csrf_token（64 文字）の JSON である。
+  - status は 200 で、body は userId = 2、csrfToken（64 文字）の JSON である。
   - sessions の last_operated_at が現在時刻に更新されている。
   - 同じ Cookie 値でもう一度 state を呼んでも status は 200 である（同じ Cookie 値のまま操作できる。タブ間の共有を含む）。
 
@@ -195,3 +195,4 @@
 | 3 | 2026-12-25 | IT-101 の期待値を修正（session_hash を NOT NULL の主キーとする。database-design.md に合わせる） | kazuaki-ishihara |
 | 4 | 2026-12-26 | 機能内結合の定義に合わせて設計を見直す。IT-106〜IT-117 は HTTP を使わず SessionController の state と logout を直接呼び、F-09 の戻り値で確認する。Cookie の送信内容は SessionCookie の送信処理（$sender）の記録で確認する（IT-104、IT-109、IT-114）。経路と HTTP の送信は機能テストと機能間結合で扱う。対応表のメソッド名は変更なし | kazuaki-ishihara |
 | 5 | 2026-12-28 | 結合テストの番号を IT-IN-SESSION-001〜IT-IN-SESSION-017 に振り直す（旧 IT-IN-SESSION-101〜IT-IN-SESSION-117）。版 1〜4 の行は番号を変更していない。ファイル名を test-design-integration-internal.md に変更する（ルーティング機能に合わせる）。対応表のメソッド名を testITINSESSION001〜testITINSESSION017 に変更する | kazuaki-ishihara |
+| 6 | 2027-01-02 | state の応答例の JSON キーを camelCase に変更する（body は userId、csrfToken）。detailed-design の版 2、test-design-unit の版 7、program-design の T-09 の回答に合わせる。DB の列名（user_id、csrf_token）と DB 側の確認内容は変更しない | kazuaki-ishihara |
