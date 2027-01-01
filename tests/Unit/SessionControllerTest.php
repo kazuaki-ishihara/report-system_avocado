@@ -30,7 +30,7 @@ final class SessionControllerTest extends TestCase
      *   2. current が userId = 2、csrfToken = "c1" を返す状態で state(有効な Cookie 値) を呼ぶ。
      * 期待される結果：
      *   1. 戻り値の配列の status は 401 であり、body は message が「ログインしてください。」の JSON 文字列である。
-     *   2. 戻り値の配列の status は 200 であり、body は {"user_id":2,"csrf_token":"c1"} の JSON 文字列である。CSRF 照合は行わない。
+     *   2. 戻り値の配列の status は 200 であり、body は {"userId":2,"csrfToken":"c1"} の JSON 文字列である。CSRF 照合は行わない。
      */
     public function testUT118_状態の確認の応答を返す(): void
     {
@@ -64,7 +64,7 @@ final class SessionControllerTest extends TestCase
 
         $this->assertSame(200, $authenticated['status']);
         $this->assertSame(
-            ['user_id' => 2, 'csrf_token' => 'c1'],
+            ['userId' => 2, 'csrfToken' => 'c1'],
             json_decode($authenticated['body'], true, 512, JSON_THROW_ON_ERROR)
         );
     }
