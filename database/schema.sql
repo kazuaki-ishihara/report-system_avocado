@@ -16,13 +16,27 @@ CREATE TABLE IF NOT EXISTS reports (
         CHECK (registered_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]')
 );
 
+-- 利用者を保存する（4.3）。
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    login_id TEXT NOT NULL UNIQUE COLLATE BINARY,
+    password_hash TEXT NOT NULL
+);
+
+-- ログイン試行を保存する（4.4）。users への外部キーは付けない。
+CREATE TABLE IF NOT EXISTS login_attempts (
+    login_id TEXT PRIMARY KEY NOT NULL COLLATE BINARY,
+    failed_count INTEGER NOT NULL DEFAULT 0 CHECK (failed_count >= 0),
+    locked_until TEXT
+);
+
 -- ログインセッションを保存する（F-10）。
 -- 列の定義は docs/database-design.md 4.2 が正。ここでは同じ内容を SQL にしている。
 CREATE TABLE IF NOT EXISTS sessions (
     -- セッション ID の SHA-256 ハッシュ（16進数64文字）。Cookie の値そのものは保存しない（A-1）。
     session_hash TEXT PRIMARY KEY NOT NULL,
-    -- ログインしている利用者の ID。外部キーは未確定事項 G-01 で扱う。
-    user_id INTEGER NOT NULL,
+    -- ログインしている利用者の ID（users.id を参照。G-01）。
+    user_id INTEGER NOT NULL REFERENCES users(id),
     -- 画面の CSRF 対策用トークン。
     csrf_token TEXT NOT NULL,
     -- セッションを作成した日時（保存用の文字列、日本時間）。
