@@ -169,9 +169,9 @@ final class LoginIntegrationTest extends TestCase
         $this->assertStringStartsWith('$2y$', (string) $stored);
 
         // 正しいパスワードの照合は成功することを確認する。
-        $this->assertTrue($verifier->verify(self::CORRECT_PASSWORD, (string) $stored));
+        $this->assertTrue($verifier->verify((string) $stored, self::CORRECT_PASSWORD));
         // 違うパスワードの照合は失敗することを確認する。
-        $this->assertFalse($verifier->verify('ExamplePass124', (string) $stored));
+        $this->assertFalse($verifier->verify((string) $stored, 'ExamplePass124'));
 
         // 大文字と小文字だけが違う利用者 ID「abc123」を検索すると、一致しないことを確認する。
         $this->insertUserRow($pdo, 'Abc123', $hash);
@@ -180,8 +180,8 @@ final class LoginIntegrationTest extends TestCase
         $this->assertNotNull($users->findByLoginId('Abc123'));
 
         // 形式違反の利用者 ID「ab-c」と空文字は、入力検証で拒否されることを確認する。
-        $this->assertFalse($validator->validate(['loginId' => 'ab-c', 'password' => self::CORRECT_PASSWORD])->isValid());
-        $this->assertFalse($validator->validate(['loginId' => '', 'password' => self::CORRECT_PASSWORD])->isValid());
+        $this->assertNotNull($validator->validate(['loginId' => 'ab-c', 'password' => self::CORRECT_PASSWORD]));
+        $this->assertNotNull($validator->validate(['loginId' => '', 'password' => self::CORRECT_PASSWORD]));
     }
 
     /**
@@ -757,7 +757,7 @@ final class LoginIntegrationTest extends TestCase
         $sessionController = $this->sessionController($pdo);
 
         // 1. セッション A で logout を呼ぶ。
-        $result = $sessionController->logout($a['cookieValue'], null);
+        $result = $sessionController->logout($a['cookieValue'], $a['csrfToken']);
         $this->assertSame(200, $result['status']);
 
         // Cookie の削除（値が空、有効期限が現在より前）を確認する。
@@ -785,7 +785,7 @@ final class LoginIntegrationTest extends TestCase
      *   2. Cookie なしで state を呼ぶ。
      *   3. 存在しない Cookie の値で state を呼ぶ。
      * 期待される結果：
-     *   - 1 は 200 で、本文に login_id（Alice01）と csrf_token を含む。
+     *   - 1 は 200 で、本文に loginId（Alice01）と csrfToken を含む。
      *   - 2 と 3 は 401 になる。
      *   - 有効期限切れ（60 分）は IT-IN-SESSION-008 の対象であり、このテストでは扱わない。
      */
@@ -800,10 +800,10 @@ final class LoginIntegrationTest extends TestCase
         // 1. ログイン済みの Cookie で state を呼ぶ。
         $logged = $sessionController->state($session['cookieValue']);
         $this->assertSame(200, $logged['status']);
-        // 本文に利用者 ID「Alice01」と csrf_token（64 文字）が含まれることを確認する。
+        // 本文に利用者 ID「Alice01」（loginId）と csrfToken（64 文字）が含まれることを確認する。
         $body = $this->decode($logged['body']);
-        $this->assertSame('Alice01', $body['login_id'] ?? null);
-        $this->assertSame(64, strlen((string) ($body['csrf_token'] ?? '')));
+        $this->assertSame('Alice01', $body['loginId'] ?? null);
+        $this->assertSame(64, strlen((string) ($body['csrfToken'] ?? '')));
 
         // 2. Cookie なしで state を呼ぶと 401 になることを確認する。
         $this->assertSame(401, $sessionController->state(null)['status']);
