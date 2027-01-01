@@ -204,7 +204,7 @@ logout の手順（P-04）
 
 | 処理 | 入力 | 処理内容 | 出力（JSON） |
 |---|---|---|---|
-| ログイン状態を返す（P-05） | Cookie の値 | F-04 の `current` を呼ぶ。有効なら利用者 ID、ログイン ID、CSRF トークンを返す。無効なら未ログインの応答を返す。CSRF 照合は行わない。 | 200 `{"user_id": n, "login_id": "...", "csrf_token": "..."}`、または 401 `{"message": "ログインしてください。"}`（S-08、S-09） |
+| ログイン状態を返す（P-05） | Cookie の値 | F-04 の `current` を呼ぶ。有効なら利用者 ID、ログイン ID、CSRF トークンを返す。無効なら未ログインの応答を返す。CSRF 照合は行わない。 | 200 `{"userId": n, "loginId": "...", "csrfToken": "..."}`、または 401 `{"message": "ログインしてください。"}`（S-08、S-09） |
 | ログアウトする（P-04） | Cookie の値、ヘッダ `X-CSRF-Token` の値 | F-04 の `logout` を呼ぶ。true なら F-01 の `expire` で Cookie を失効させる。false なら CSRF 不一致の応答を返す。 | 200（完了）、または 403 `{"message": "操作を完了できませんでした。画面を再読み込みして、もう一度お試しください。"}`（S-08） |
 
 - 本機能の応答は、詳細設計 5. の表に従う。ログイン拒否（409）は、login 機能の Controller が F-04 の `create` を呼ぶ際に発生する。F-05 を 409 `{"message": "すでにログインしています。ログアウトしてから、再度ログインしてください。"}` に変換するのは login 機能の Controller であり、本クラスは変換しない（S-08。案 B）。
@@ -220,7 +220,7 @@ logout の手順（P-04）
 
 - 戻り値は、F-09 `JsonResponse::render` の戻り値（キー `status`、`headers`、`body`）とする（仮案 T-06）。F-06 は出力（echo やヘッダの送信）を行わない。送信は public/api/index.php（F-01）が行う。report-register の ReportController と同じ形式とする。
 - 成功時のログアウトの応答の本文は `{}` とする（仮案。「未確定事項」ではない一般的な応答）。ステータスは 200。
-- `state` の応答の JSON キーは、`user_id`、`login_id`、`csrf_token` とする（snake_case。仮案 T-09）。
+- `state` の応答の JSON キーは、`userId`、`loginId`、`csrfToken` とする（camelCase。T-09 の回答を反映）。
 
 ## 4. 依存関係
 
@@ -265,7 +265,7 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | T-06 | F-06 の `state` と `logout` は、F-09 の `render` の戻り値（配列）を返す。出力は public/api/index.php（F-01）が行う。 | 3.8 |
 | T-07 | F-01 は送信処理をコンストラクタで受け取る（既定は `setcookie`）。単体テストは記録用の送信処理を渡して確認する。CLI の PHPUnit では `headers_list()` で Set-Cookie を確認できないため（3.1）。 | 3.1、test-design-unit UT-SESSION-003、UT-SESSION-005 |
 | T-08 | `current` は login_id も返す。login_id は F-03 の検索で users を user_id で結合して取得する（SessionController が別に問い合わせない）。 | 3.4、3.5、3.6、3.8 |
-| T-09 | `state` の応答の JSON キーは snake_case（`user_id`、`login_id`、`csrf_token`）とする。login 機能の設計の camelCase とは、login 側の設計を合わせて改訂する。 | 3.8、login program-design-backend.md、program-design-frontend.md |
+| T-09 | 【回答済み】`state` の応答の JSON キーは camelCase（`userId`、`loginId`、`csrfToken`）とする。回答：JSON の応答は camelCase とし、製品コードの規則（product-code.md の「名前の付け方」）に明記する。反映先：3.8、login 機能の設計（program-design-backend.md、program-design-frontend.md は camelCase のため変更なし）。 | 3.8 |
 
 ## 変更履歴
 
@@ -282,3 +282,4 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | 9 | 2026-12-28 | 結合テストの番号を IT-IN-SESSION 形式に変更する（IT-104 を IT-IN-SESSION-004）。3.1 と T-07 の参照を更新する | kazuaki-ishihara |
 | 10 | 2026-12-29 | G-07 の回答を反映する。F-03 に期限切れの削除を追加し、P-02 の手順 2 に期限切れの削除を追加する（以降の手順を 1 つずつ繰り下げ、3.1、3.2 の参照を更新する） | kazuaki-ishihara |
 | 11 | 2027-01-02 | login_id を state の応答に含める（仮案 T-08：current、F-03 の検索で users を結合して取得する。仮案 T-09：JSON キーを snake_case（user_id、login_id、csrf_token）にする）。F-03、F-04、P-05 を更新する | kazuaki-ishihara |
+| 12 | 2027-01-02 | T-09 の回答（JSON の応答は camelCase）を反映する。state の応答のキーを userId、loginId、csrfToken にする（3.8、P-05）。T-09 を【回答済み】にする | kazuaki-ishihara |
