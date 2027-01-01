@@ -171,7 +171,7 @@
   2. current が userId = 2、csrfToken = `"c1"` を返す状態で state(有効な Cookie 値) を呼ぶ。
 - 期待される結果：
   1. 戻り値の配列の status は 401 であり、body は message が「ログインしてください。」の JSON 文字列である。
-  2. 戻り値の配列の status は 200 であり、body は `{"user_id":2,"csrf_token":"c1"}` の JSON 文字列である。CSRF 照合は行わない。
+  2. 戻り値の配列の status は 200 であり、body は `{"userId":2,"csrfToken":"c1"}` の JSON 文字列である。CSRF 照合は行わない。
 
 ## UT-SESSION-019 ログアウト API の応答（成功）
 
@@ -239,3 +239,4 @@
 | 4 | 2026-12-24 | UT-103、UT-105 の確認方法を、CLI で Set-Cookie を取得できないため記録用の送信処理の呼び出しを確認する方法に変更し、対応に T-07 を追加（program-design 版 3 に合わせる）。期待される結果は変更なし | kazuaki-ishihara |
 | 5 | 2026-12-25 | ログアウト API の応答の単体テストを追加（UT-119〜UT-121、SessionController::logout の成功、CSRF 不一致、予期しない例外）。UT-119 の成功時の本文 `{}`、UT-121 の 500 の文言は仮案（program-design 3.8 に合わせる）。見出しを UT-101〜UT-121 に更新 | kazuaki-ishihara |
 | 6 | 2026-12-27 | 単体テストの番号を機能識別子付きの形式に変更（UT-101〜UT-121 → UT-SESSION-001〜UT-SESSION-021）。見出し、本文の参照、テストクラス対応表を更新。テストメソッド名は変更なし（テストコード工程で扱う） | kazuaki-ishihara |
+| 7 | 2027-01-02 | 状態取得（state）の応答の本文の例を camelCase にする（`{"userId":2,"csrfToken":"c1"}`）。DB の列名（user_id、csrf_token）の記述は変更しない（detailed-design.md 版 2、program-design.md の T-09 の回答を反映） | kazuaki-ishihara |
