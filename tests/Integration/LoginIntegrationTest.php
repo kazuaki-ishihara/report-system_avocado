@@ -138,7 +138,7 @@ final class LoginIntegrationTest extends TestCase
      * 対応：K-02、K-06、FB-08、FB-06
      * 前提条件：利用者テーブルが空である。
      * 操作手順：
-     *   1. PasswordVerifier でパスワードのハッシュを作り、UserRepository で利用者を登録する。
+     *   1. password_hash() でパスワードのハッシュを作り、PDO で直接利用者を登録する（製品コードは使わない）。
      *   2. 利用者テーブルの password_hash 列を直接読む。
      *   3. 同じパスワードと違うパスワードを照合する。
      *   4. 利用者 ID「Abc123」「abc123」「ab-c」「空文字」を入力検証に渡す。
@@ -157,8 +157,8 @@ final class LoginIntegrationTest extends TestCase
         $validator = new LoginInputValidator();
 
         // パスワードをハッシュ化して、利用者「Alice01」を登録する。
-        $hash = $verifier->hash(self::CORRECT_PASSWORD);
-        $users->insert('Alice01', $hash);
+        $hash = password_hash(self::CORRECT_PASSWORD, PASSWORD_BCRYPT, ['cost' => 12]);
+        $this->insertUserRow($pdo, 'Alice01', $hash);
 
         // 利用者テーブルの password_hash 列を直接読む。
         $stored = $this->scalar($pdo, 'SELECT password_hash FROM users WHERE login_id = ?', ['Alice01']);
@@ -174,7 +174,7 @@ final class LoginIntegrationTest extends TestCase
         $this->assertFalse($verifier->verify('ExamplePass124', (string) $stored));
 
         // 大文字と小文字だけが違う利用者 ID「abc123」を検索すると、一致しないことを確認する。
-        $users->insert('Abc123', $hash);
+        $this->insertUserRow($pdo, 'Abc123', $hash);
         $this->assertNull($users->findByLoginId('abc123'));
         // 完全に一致する「Abc123」は検索できることを確認する。
         $this->assertNotNull($users->findByLoginId('Abc123'));
@@ -1022,11 +1022,17 @@ final class LoginIntegrationTest extends TestCase
         return $controller->login($body, $sessionCookie, $headerToken, $cookieToken);
     }
 
-    /** 利用者を 1 件登録する。 */
+    /** 利用者を 1 件登録する。パスワードは password_hash() で作る。 */
     private function insertUser(PDO $pdo, string $loginId, string $password): void
     {
-        $users = new UserRepository($pdo);
-        $users->insert($loginId, (new PasswordVerifier())->hash($password));
+        $this->insertUserRow($pdo, $loginId, password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]));
+    }
+
+    /** 利用者テーブルに、ハッシュ済みの行を PDO で直接登録する（製品コードの登録処理は使わない）。 */
+    private function insertUserRow(PDO $pdo, string $loginId, string $hash): void
+    {
+        $stmt = $pdo->prepare('INSERT INTO users (login_id, password_hash) VALUES (?, ?)');
+        $stmt->execute([$loginId, $hash]);
     }
 
     /**
