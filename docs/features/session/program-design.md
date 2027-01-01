@@ -108,7 +108,7 @@
 |---|---|---|---|
 | 期限切れの削除 | 基準の日時（現在の日時から 60 分前の文字列） | なし | last_operated_at が基準の日時より前の行を、すべての利用者分まとめて削除する。ちょうど 60 分前の行は残す（S-05）。1つの SQL 文で行う（P-02 手順 2）。 |
 | 追加 | session_hash、user_id、csrf_token、現在の日時（保存用の文字列） | なし | sessions に1件追加する。created_at と last_operated_at に同じ日時を設定する（P-02 手順 6）。 |
-| 検索 | session_hash | `?array`（user_id、csrf_token、last_operated_at）または null | session_hash が一致する1件を返す（P-01 手順 2）。 |
+| 検索 | session_hash | `?array`（user_id、login_id、csrf_token、last_operated_at）または null | session_hash が一致する1件を返す（P-01 手順 2）。login_id は users を user_id で結合して求める（仮案 T-08）。 |
 | 最終操作日時の更新 | session_hash、現在の日時 | なし | last_operated_at を現在の日時にする（P-01 手順 5）。 |
 | 削除（1件） | session_hash | なし | session_hash が一致する1件を削除する（P-01 手順 4、P-04 手順 3）。 |
 
@@ -132,7 +132,7 @@
 
 | メソッド | 引数 | 戻り値 | 対応する処理 | 仕様 |
 |---|---|---|---|---|
-| `current` | `?string $cookieValue` | `?array`（userId、csrfToken）または null | P-01 | 下記の手順 1〜6 を行う。有効なら利用者 ID と CSRF トークンを返す。無効（未ログイン、期限切れを含む）なら null を返す。 |
+| `current` | `?string $cookieValue` | `?array`（userId、loginId、csrfToken）または null | P-01 | 下記の手順 1〜6 を行う。有効なら利用者 ID、ログイン ID、CSRF トークンを返す。無効（未ログイン、期限切れを含む）なら null を返す。 |
 | `create` | `int $userId`、`?string $cookieValue` | `array`（cookieValue、csrfToken） | P-02 | 下記の手順を行う。ログイン中（current が有効）の場合は F-05 を投げる。 |
 | `verifyCsrf` | `?array $session`（current の結果）、`?string $givenToken` | `bool` | P-03 | `$session` が null の場合は false。それ以外は F-02 の `matches` で、保存された csrfToken と照合する。 |
 | `logout` | `?string $cookieValue`、`?string $givenToken` | `bool` | P-04 | 下記の手順を行う。true は完了（Cookie を失効させる応答を返す）、false は CSRF 不一致（削除しない）。 |
@@ -144,7 +144,7 @@ current の手順（P-01）
 3. 該当が無ければ null を返す。
 4. 現在の日時と last_operated_at の差が 60 分を超えていれば、F-03 の削除を行い、null を返す（S-06）。ちょうど 60 分は有効（S-05）。
 5. 有効なら、F-03 の最終操作日時の更新を行う。
-6. userId と csrfToken を返す。
+6. userId、loginId、csrfToken を返す。
 
 create の手順（P-02）
 
@@ -204,7 +204,7 @@ logout の手順（P-04）
 
 | 処理 | 入力 | 処理内容 | 出力（JSON） |
 |---|---|---|---|
-| ログイン状態を返す（P-05） | Cookie の値 | F-04 の `current` を呼ぶ。有効なら利用者 ID と CSRF トークンを返す。無効なら未ログインの応答を返す。CSRF 照合は行わない。 | 200 `{"user_id": n, "csrf_token": "..."}`、または 401 `{"message": "ログインしてください。"}`（S-08、S-09） |
+| ログイン状態を返す（P-05） | Cookie の値 | F-04 の `current` を呼ぶ。有効なら利用者 ID、ログイン ID、CSRF トークンを返す。無効なら未ログインの応答を返す。CSRF 照合は行わない。 | 200 `{"user_id": n, "login_id": "...", "csrf_token": "..."}`、または 401 `{"message": "ログインしてください。"}`（S-08、S-09） |
 | ログアウトする（P-04） | Cookie の値、ヘッダ `X-CSRF-Token` の値 | F-04 の `logout` を呼ぶ。true なら F-01 の `expire` で Cookie を失効させる。false なら CSRF 不一致の応答を返す。 | 200（完了）、または 403 `{"message": "操作を完了できませんでした。画面を再読み込みして、もう一度お試しください。"}`（S-08） |
 
 - 本機能の応答は、詳細設計 5. の表に従う。ログイン拒否（409）は、login 機能の Controller が F-04 の `create` を呼ぶ際に発生する。F-05 を 409 `{"message": "すでにログインしています。ログアウトしてから、再度ログインしてください。"}` に変換するのは login 機能の Controller であり、本クラスは変換しない（S-08。案 B）。
@@ -220,7 +220,7 @@ logout の手順（P-04）
 
 - 戻り値は、F-09 `JsonResponse::render` の戻り値（キー `status`、`headers`、`body`）とする（仮案 T-06）。F-06 は出力（echo やヘッダの送信）を行わない。送信は public/api/index.php（F-01）が行う。report-register の ReportController と同じ形式とする。
 - 成功時のログアウトの応答の本文は `{}` とする（仮案。「未確定事項」ではない一般的な応答）。ステータスは 200。
-- `state` の応答の JSON キーは、S-09 のとおり `user_id` と `csrf_token` とする。
+- `state` の応答の JSON キーは、`user_id`、`login_id`、`csrf_token` とする（snake_case。仮案 T-09）。
 
 ## 4. 依存関係
 
@@ -264,6 +264,8 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | T-05 | 日本時間の日時は既存の F-07 を使う（新しく作らない）。 | 2.、3.4 |
 | T-06 | F-06 の `state` と `logout` は、F-09 の `render` の戻り値（配列）を返す。出力は public/api/index.php（F-01）が行う。 | 3.8 |
 | T-07 | F-01 は送信処理をコンストラクタで受け取る（既定は `setcookie`）。単体テストは記録用の送信処理を渡して確認する。CLI の PHPUnit では `headers_list()` で Set-Cookie を確認できないため（3.1）。 | 3.1、test-design-unit UT-SESSION-003、UT-SESSION-005 |
+| T-08 | `current` は login_id も返す。login_id は F-03 の検索で users を user_id で結合して取得する（SessionController が別に問い合わせない）。 | 3.4、3.5、3.6、3.8 |
+| T-09 | `state` の応答の JSON キーは snake_case（`user_id`、`login_id`、`csrf_token`）とする。login 機能の設計の camelCase とは、login 側の設計を合わせて改訂する。 | 3.8、login program-design-backend.md、program-design-frontend.md |
 
 ## 変更履歴
 
@@ -279,3 +281,4 @@ login 機能（別文書）→ F-04（create）、F-01（setValue）
 | 8 | 2026-12-27 | 単体テストの番号を機能識別子付きの形式に変更する（UT-103、UT-105 を UT-SESSION-003、UT-SESSION-005）。3.1 と T-07 の参照を更新する | kazuaki-ishihara |
 | 9 | 2026-12-28 | 結合テストの番号を IT-IN-SESSION 形式に変更する（IT-104 を IT-IN-SESSION-004）。3.1 と T-07 の参照を更新する | kazuaki-ishihara |
 | 10 | 2026-12-29 | G-07 の回答を反映する。F-03 に期限切れの削除を追加し、P-02 の手順 2 に期限切れの削除を追加する（以降の手順を 1 つずつ繰り下げ、3.1、3.2 の参照を更新する） | kazuaki-ishihara |
+| 11 | 2027-01-02 | login_id を state の応答に含める（仮案 T-08：current、F-03 の検索で users を結合して取得する。仮案 T-09：JSON キーを snake_case（user_id、login_id、csrf_token）にする）。F-03、F-04、P-05 を更新する | kazuaki-ishihara |
