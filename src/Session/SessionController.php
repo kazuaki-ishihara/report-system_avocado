@@ -70,8 +70,8 @@ final class SessionController
 
         // 3. 有効なら利用者 ID と CSRF トークンを返す（S-09、K-04）。
         return $this->json->render(200, [
-            'user_id' => $session['userId'],
-            'csrf_token' => $session['csrfToken'],
+            'userId' => $session['userId'],
+            'csrfToken' => $session['csrfToken'],
         ]);
     }
 
