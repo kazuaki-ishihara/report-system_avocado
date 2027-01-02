@@ -15,7 +15,7 @@ namespace App\Login;
  *
  * 検証の順序は empty → password_too_long → format とする。
  */
-final class LoginInputValidator
+class LoginInputValidator
 {
     /** 利用者 ID の形式（半角英数字、1〜64 文字。大文字と小文字は区別する） */
     private const LOGIN_ID_PATTERN = '/\A[A-Za-z0-9]{1,64}\z/';
