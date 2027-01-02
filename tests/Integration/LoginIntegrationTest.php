@@ -65,8 +65,6 @@ final class LoginIntegrationTest extends TestCase
     /** @var list<array{0: string, 1: string, 2: array<string, mixed>}> Cookie の送信記録（名前、値、属性） */
     private array $cookieCalls = [];
 
-    private ?string $previousErrorLog = null;
-
     protected function setUp(): void
     {
         // 時刻を 2026-12-31 10:00:00（JST）に固定する。テストの期待値は、この時刻からの相対で計算する。
@@ -75,10 +73,6 @@ final class LoginIntegrationTest extends TestCase
 
     protected function tearDown(): void
     {
-        // error_log の出力先を元に戻す。
-        if ($this->previousErrorLog !== null) {
-            ini_set('error_log', $this->previousErrorLog);
-        }
         // 一時ファイルを削除する。
         foreach ($this->tempFiles as $path) {
             if (is_file($path)) {
@@ -192,7 +186,7 @@ final class LoginIntegrationTest extends TestCase
      *           ログイントークンを発行し、Cookie とヘッダに同じ値を設定する（IT-IN-LOGIN-013 と同じ方法）。
      * 操作手順：LoginController::login に、利用者 ID、パスワード、Cookie の値、ヘッダの値を渡す。
      * 期待される結果：
-     *   - status は 200。body は利用者 ID と csrf_token（64 文字）を含む。
+     *   - status は 200。body は利用者 ID（userId）と csrfToken（64 文字）を含む。
      *   - sessions に 1 行追加され、session_hash は Cookie のセッション ID の SHA-256 と一致する。
      *   - セッション Cookie は HttpOnly、Secure、SameSite=Lax、Path=/ を含み、expires を含まない。
      *   - 失敗回数は 0 に戻る。
@@ -216,10 +210,10 @@ final class LoginIntegrationTest extends TestCase
 
         // 応答が 200 であることを確認する。
         $this->assertSame(200, $result['status']);
-        // 本文に利用者 ID と csrf_token（64 文字）があることを確認する。
+        // 本文に利用者 ID（userId）と csrfToken（64 文字）があることを確認する。
         $body = $this->decode($result['body']);
-        $this->assertSame('Alice01', $body['login_id'] ?? null);
-        $this->assertSame(64, strlen((string) ($body['csrf_token'] ?? '')));
+        $this->assertSame($this->userIdOf($pdo, 'Alice01'), $body['userId'] ?? null);
+        $this->assertSame(64, strlen((string) ($body['csrfToken'] ?? '')));
 
         // セッション Cookie の値（セッション ID）を取得する。
         $sessionId = $this->lastCookieValue(self::SESSION_COOKIE);
@@ -510,8 +504,9 @@ final class LoginIntegrationTest extends TestCase
         $this->assertSame(200, $result['status']);
         // sessions が 1 件増えたことを確認する。
         $this->assertSame(1, $this->sessionCount($pdo));
-        // 送信した Cookie の値（トークン）と、ヘッダに渡した値が同じであることを確認する（比較の前提）。
-        $this->assertSame($token, $this->lastCookieValue(self::LOGIN_TOKEN_COOKIE));
+        // 成功時はログイン用 Cookie を失効させる（L-01 の成功時の動作）。値は空、有効期限は過去であることを確認する。
+        $this->assertSame('', $this->lastCookieValue(self::LOGIN_TOKEN_COOKIE));
+        $this->assertLessThan($this->now->getTimestamp(), (int) ($this->lastCookieOptions(self::LOGIN_TOKEN_COOKIE)['expires'] ?? 0));
     }
 
     /**
@@ -528,7 +523,7 @@ final class LoginIntegrationTest extends TestCase
      *   (f) パスワード 12 文字「ExamplePass1」（形式は有効）
      *   (g) パスワード 64 文字（形式は有効）
      * 期待される結果：
-     *   - (a)〜(e) は 400 になる。(d)(e) は「パスワードの長さが上限を超えています。」を返す。
+     *   - (a)〜(e) は 400 になる。(a) は「利用者 ID とパスワードを入力してください。」を返す。(b)(c)(d) は形式違反の文言（利用者 ID またはパスワードが正しくありません。）を返す。(e) は「パスワードの長さが上限を超えています。」を返す。
      *   - (f)(g) は形式が有効なので照合に進み、401 になる。
      *   - (f)(g) は失敗として数えられ、failed_count は 2 になる。
      *   - (a)〜(e) は failed_count を増やさない。
@@ -559,7 +554,7 @@ final class LoginIntegrationTest extends TestCase
         $token = $this->issueToken($controller);
         $r = $this->submit($controller, 'Alice01', str_repeat('a', 65), $token, $token, null);
         $this->assertSame(400, $r['status'], '(d) 65 文字');
-        $this->assertSame(['message' => self::MSG_TOO_LONG], $this->decode($r['body']));
+        $this->assertSame(['message' => self::MSG_AUTH_FAILED], $this->decode($r['body']));
 
         // (e) パスワードが 75 バイト（日本語 25 文字、1 文字 3 バイト）。上限はバイト数で判定する。
         $token = $this->issueToken($controller);
@@ -606,7 +601,7 @@ final class LoginIntegrationTest extends TestCase
         $verifyCalls = [];
         $verifier = $this->createMock(PasswordVerifier::class);
         $verifier->method('verify')->willReturnCallback(
-            function (string $password, string $hash) use (&$verifyCalls): bool {
+            function (?string $hash, string $password) use (&$verifyCalls): bool {
                 $verifyCalls[] = $hash;
                 return false;
             }
@@ -617,9 +612,10 @@ final class LoginIntegrationTest extends TestCase
         $token = $this->issueToken($controller);
         $unknown = $this->submit($controller, 'Ghost99', 'WrongPass123', $token, $token, null);
 
-        // ダミーのハッシュに対して照合が 1 回だけ行われたことを確認する。
+        // 照合が 1 回だけ行われ、存在しない利用者を表す null のハッシュが渡されたことを確認する。
+        // null のときに DUMMY_HASH で照合するのは PasswordVerifier の内部処理である（PasswordVerifierTest で確認する）。
         $this->assertCount(1, $verifyCalls);
-        $this->assertSame(PasswordVerifier::DUMMY_HASH, $verifyCalls[0]);
+        $this->assertNull($verifyCalls[0]);
 
         // 2. 存在する「Alice01」で、誤ったパスワードでログインする。
         $token = $this->issueToken($controller);
