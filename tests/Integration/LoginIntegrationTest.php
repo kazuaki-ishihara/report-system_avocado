@@ -588,7 +588,7 @@ final class LoginIntegrationTest extends TestCase
      *   1. 「Ghost99」で login を呼ぶ（照合の呼び出しを数える）。
      *   2. 「Alice01」で、誤ったパスワードの login を呼ぶ。
      * 期待される結果：
-     *   - 1 の照合は、ダミーのハッシュに対して 1 回呼ばれる。
+     *   - 1 の照合は、利用者のハッシュの代わりに null を渡して 1 回呼ばれる。null のときに DUMMY_HASH で照合するのは PasswordVerifier の内部処理である（UT-LOGIN-008 で確認する）。
      *   - 1 と 2 の応答は、status、本文の形、メッセージが同じである。
      */
     public function testITINLOGIN012UnknownUserStillRunsDummyVerify(): void
