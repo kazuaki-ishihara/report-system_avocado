@@ -157,7 +157,7 @@
   2. 存在する利用者「Alice01」に誤ったパスワードで LoginController::login を呼ぶ。
   3. 両方の照合の呼び出し回数と、応答の status、message を比べる。
 - 期待される結果：
-  - 1. でも PasswordVerifier の照合（DUMMY_HASH との照合）が 1 回行われる。
+  - 1. でも PasswordVerifier::verify が、利用者のハッシュ値の代わりに null を受け取って 1 回呼ばれる。null のときに DUMMY_HASH と照合することは、UT-LOGIN-008 で確認する。
   - 1. と 2. の status（401）と message は同じである。
   - 1. と 2. の応答の本文の形式は同じである（利用者の有無を区別できる項目がない）。
 
@@ -236,3 +236,4 @@
 | 版 | 日付 | 変更内容 | 承認者 |
 |---|---|---|---|
 | 1 | 2026-12-30 | 初版作成（機能内結合（API）IT-IN-LOGIN-001〜018。テーブルと照合、認証、停止、トークン、入力の形式、prepare、トランザクション、ログアウト、状態確認、外部キー、500 応答） | kazuaki-ishihara |
+| 2 | 2027-01-02 | IT-IN-LOGIN-012 の期待結果を修正（存在しない利用者の照合は、PasswordVerifier::verify が null を受け取って 1 回呼ばれることを確認する。DUMMY_HASH との照合は UT-LOGIN-008 で確認する） | kazuaki-ishihara |
